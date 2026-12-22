@@ -1682,12 +1682,154 @@
       if (!window.jspdf || !window.jspdf.jsPDF) return null;
       const doc = new window.jspdf.jsPDF();
       const total = state.quizScore + state.builderScore + state.verbsScore;
-      doc.setFontSize(16);
-      doc.text("A Fun Day with Friends - Result", 16, 20);
-      doc.setFontSize(11);
-      doc.text("Student: " + (state.studentName || "Student"), 16, 30);
-      doc.text("Comprehension: " + state.quizScore + "/15 | Builder: " + state.builderScore + "/10 | Verbs (V2): " + state.verbsScore + "/15", 16, 40);
-      doc.text("Total: " + total + "/40", 16, 50);
+      const maxTotal = 40;
+      const pct = Math.round((total / maxTotal) * 100);
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const contentWidth = pageWidth - margin * 2;
+      let y = 15;
+
+      function ensureSpace(needed) {
+        if (y + needed > pageHeight - 16) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      function addSectionBanner(title) {
+        ensureSpace(14);
+        doc.setFillColor(245, 239, 230); // #F5EFE6 warm sand
+        doc.roundedRect(margin, y, contentWidth, 9, 2, 2, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(44, 42, 41); // #2C2A29
+        doc.text(title, margin + 4, y + 6.2);
+        y += 14;
+      }
+
+      function addWrappedText(text, opts) {
+        const { font = "helvetica", style = "normal", size = 9.5, color = [44, 42, 41], lineHeight = 4.6, indent = 0, spaceAfter = 2.5 } = opts || {};
+        doc.setFont(font, style);
+        doc.setFontSize(size);
+        doc.setTextColor(color[0], color[1], color[2]);
+        const lines = doc.splitTextToSize(text, contentWidth - indent);
+        lines.forEach(line => {
+          ensureSpace(lineHeight + 2);
+          doc.text(line, margin + indent, y);
+          y += lineHeight;
+        });
+        y += spaceAfter;
+      }
+
+      // Header Banner (Terracotta #C86D51)
+      doc.setFillColor(200, 109, 81);
+      doc.rect(0, 0, pageWidth, 34, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(255, 255, 255);
+      doc.text(STORY_TITLE + " - Complete Result", margin, 16);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("English House 101 by Ahmad Dahlan (Alan)", margin, 25);
+
+      // Summary Row
+      y = 44;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.setTextColor(44, 42, 41);
+      doc.text("Student: " + (state.studentName || "Student") + "   |   Total Score: " + total + "/" + maxTotal + " (" + pct + "%)", margin, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(110, 106, 102);
+      doc.text("Date: " + new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + "   |   Comprehension: " + state.quizScore + "/15   |   Builder: " + state.builderScore + "/10   |   Verbs (V2): " + state.verbsScore + "/15", margin, y);
+      y += 8;
+
+      // 1. Reading Passage
+      addSectionBanner("1. Reading Passage");
+      STORY_PARAGRAPHS.forEach(p => {
+        addWrappedText(p, { font: "times", size: 9.8, lineHeight: 4.7, spaceAfter: 3 });
+      });
+
+      // 2. Comprehension Quiz
+      y += 2;
+      addSectionBanner("2. Reading Comprehension (" + state.quizScore + " / 15)");
+      QUIZ_QUESTIONS.forEach((item, qi) => {
+        const picked = state.quizAnswers[qi];
+        const pickedText = picked !== null && picked !== undefined ? item.options[picked] : "(No answer)";
+        const correctText = item.options[item.answer];
+        const ok = picked === item.answer;
+        addWrappedText((qi + 1) + ". " + item.q, { style: "bold", size: 9.2, spaceAfter: 0.8 });
+        addWrappedText((ok ? "[OK] " : "[X] ") + "Your answer: " + pickedText + (ok ? "" : "   |   Correct: " + correctText), {
+          size: 8.8,
+          indent: 3,
+          color: ok ? [22, 101, 52] : [185, 28, 28],
+          spaceAfter: 2.5
+        });
+      });
+
+      // 3. Sentence Builder
+      y += 2;
+      addSectionBanner("3. Grammar Practice — Sentence Builder (" + state.builderScore + " / 10)");
+      BUILDER_ITEMS.forEach((item, idx) => {
+        const built = (state.builderTray[idx] || []).join(" ") || "(No answer)";
+        const target = item.target.join(" ");
+        const ok = built === target;
+        addWrappedText((idx + 1) + ". " + (ok ? "[OK] " : "[X] ") + built, {
+          size: 9,
+          color: ok ? [22, 101, 52] : [185, 28, 28],
+          spaceAfter: ok ? 2 : 0.6
+        });
+        if (!ok) {
+          addWrappedText("Expected: " + target, { size: 8.5, indent: 4, color: [100, 100, 100], spaceAfter: 2.2 });
+        }
+      });
+
+      // 4. Irregular Verbs (V2)
+      y += 2;
+      addSectionBanner("4. Irregular Verbs — V2 (" + state.verbsScore + " / 15)");
+      VERBS_15.forEach((v, i) => {
+        const ans = (state.verbAnswers[i] || "").trim() || "(blank)";
+        const ok = v.v2.includes(ans.toLowerCase());
+        addWrappedText((i + 1) + ". " + v.v1 + " (" + v.meaning + ")  ->  V2: " + ans + (ok ? "  [OK]" : "  [Correct: " + v.v2[0] + "]"), {
+          size: 9,
+          color: ok ? [22, 101, 52] : [185, 28, 28],
+          lineHeight: 4.3,
+          spaceAfter: 1.4
+        });
+      });
+
+      // 5. Personal & Opinion
+      y += 2;
+      addSectionBanner("5. Personal & Opinion (10)");
+      PERSONAL_QUESTIONS.forEach((q, i) => {
+        addWrappedText((i + 1) + ". " + q, { style: "bold", size: 9, spaceAfter: 0.8 });
+        addWrappedText(state.personalAnswers[i] || "(No answer)", { size: 8.8, indent: 3, color: [60, 56, 53], spaceAfter: 2.5 });
+      });
+
+      // 6. Optional Writing
+      if (state.writingText && state.writingText.trim()) {
+        y += 2;
+        addSectionBanner("6. Writing Practice (" + state.writingWordCount + " words)");
+        addWrappedText(state.writingText.trim(), { font: "times", size: 9.5, lineHeight: 4.6, spaceAfter: 3 });
+      }
+
+      // 7. Optional Speaking
+      const hasSpeaking = state.speakingAnswers.some((a, i) => (a && a.trim()) || (state.speakingCorrections[i] && state.speakingCorrections[i].trim()));
+      if (hasSpeaking) {
+        y += 2;
+        addSectionBanner("7. Speaking Practice (Transcripts & Corrections)");
+        PERSONAL_QUESTIONS.forEach((q, i) => {
+          const tr = (state.speakingAnswers[i] || "").trim();
+          const cr = (state.speakingCorrections[i] || "").trim();
+          if (!tr && !cr) return;
+          addWrappedText((i + 1) + ". " + q, { style: "bold", size: 9, spaceAfter: 0.8 });
+          if (tr) addWrappedText("Voice Transcript: " + tr, { size: 8.7, indent: 3, color: [60, 56, 53], spaceAfter: 0.8 });
+          if (cr) addWrappedText("Correction: " + cr, { size: 8.7, indent: 3, color: [168, 82, 56], spaceAfter: 2.2 });
+        });
+      }
+
       return doc;
     }
 
