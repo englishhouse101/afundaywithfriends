@@ -1537,6 +1537,104 @@
       document.getElementById("badge-speaking").classList.remove("hidden");
       saveSession();
     }
+    async function toggleSpeakingRecording() {
+      const btn = document.getElementById("speaking-record-btn");
+      const statusEl = document.getElementById("speaking-status-msg");
+      if (state.speakingSubmitted) return;
+
+      // Stop active recording
+      if (state.speakingRecording) {
+        state.speakingRecording = false;
+        try {
+          if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+            state.mediaRecorder.stop();
+          }
+        } catch (e) {}
+        try {
+          if (state.speechRecognizer) {
+            state.speechRecognizer.stop();
+          }
+        } catch (e) {}
+        if (btn) {
+          btn.textContent = "🎙️ Record Answer";
+          btn.className = "px-4 py-2 rounded-xl bg-clay hover:bg-clayDark text-white text-xs font-bold";
+        }
+        if (statusEl) statusEl.textContent = "Recording saved. Tap Playback to listen or submit when ready.";
+        return;
+      }
+
+      // Start new recording
+      const qIdx = state.speakingIndex;
+      const qKey = String(qIdx);
+      state.mediaChunks = [];
+      let audioStarted = false;
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const recorder = new MediaRecorder(stream);
+          state.mediaRecorder = recorder;
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) state.mediaChunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            try {
+              const blob = new Blob(state.mediaChunks, { type: recorder.mimeType || "audio/webm" });
+              if (state.speakingAudioUrls[qKey]) {
+                try { URL.revokeObjectURL(state.speakingAudioUrls[qKey]); } catch (err) {}
+              }
+              state.speakingAudioUrls[qKey] = URL.createObjectURL(blob);
+            } catch (err) {}
+            stream.getTracks().forEach(t => t.stop());
+            renderSpeaking();
+          };
+          recorder.start();
+          audioStarted = true;
+        } catch (err) {
+          showToast("Microphone access denied or unavailable.", "error");
+        }
+      }
+
+      // Live speech-to-text transcript (if browser supports Web Speech API)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let speechStarted = false;
+      if (SpeechRec) {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = "en-US";
+          rec.continuous = true;
+          rec.interimResults = true;
+          const existing = (state.speakingAnswers[qIdx] || "").trim();
+          rec.onresult = (event) => {
+            let transcript = "";
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript + " ";
+            }
+            const combined = (existing ? existing + " " : "") + transcript.trim();
+            state.speakingAnswers[qIdx] = combined;
+            const box = document.getElementById("speaking-transcript-box");
+            if (box && state.speakingIndex === qIdx) box.value = combined;
+            saveSession();
+          };
+          rec.onerror = () => {};
+          rec.start();
+          state.speechRecognizer = rec;
+          speechStarted = true;
+        } catch (err) {}
+      }
+
+      if (!audioStarted && !speechStarted) {
+        if (statusEl) statusEl.textContent = "Microphone recording is not supported or was blocked in this browser.";
+        return showToast("Could not start recording. Check microphone permissions.", "error");
+      }
+
+      state.speakingRecording = true;
+      if (btn) {
+        btn.textContent = "⏹️ Stop Recording";
+        btn.className = "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold animate-pulse";
+      }
+      if (statusEl) statusEl.textContent = "Listening... Speak your answer clearly, then tap Stop Recording.";
+    }
     function submitSpeaking() {
       const answered = state.speakingAnswers.filter((a, i) => (a && a.trim()) || (state.speakingCorrections[i] && state.speakingCorrections[i].trim())).length;
       if (answered === 0) return showToast("Please record at least one speaking answer before submitting.", "error");
