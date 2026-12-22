@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Fun Day with Friends — Interactive English Learning</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF for client-side PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: '#FDFBF7',
+            sand: '#F5EFE6',
+            clay: '#C86D51',
+            clayDark: '#A85238',
+            ochre: '#E6A15C',
+            sage: '#5E8B7E',
+            sageDark: '#436B5F',
+            ink: '#2C2A29',
+            muted: '#6E6A66',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #2C2A29;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .watercolor-paper {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 224, 150, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(164, 212, 228, 0.35), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(190, 214, 178, 0.4), transparent 55%),
+        #FDFBF7;
+    }
+
+    .story-word {
+      display: inline;
+      padding: 1px 2px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .story-word:hover {
+      background-color: #FDE68A;
+      color: #78350F;
+    }
+    .story-word.active-word {
+      background-color: #F59E0B;
+      color: #FFFFFF;
+    }
+
+    .perspective-1000 { perspective: 1200px; }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- WELCOME COVER SCREEN                                                  -->
+  <!-- ===================================================================== -->
+  <div id="cover-screen" class="min-h-screen flex flex-col justify-between w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <div class="my-auto bg-white rounded-3xl overflow-hidden shadow-xl border-2 border-amber-200/90">
+      <div class="relative w-full aspect-[21/9] sm:aspect-[24/8] min-h-[180px] max-h-[290px] overflow-hidden watercolor-paper">
+        <div id="cover-svg-wrapper" class="w-full h-full"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-900/40 via-transparent to-transparent"></div>
+      </div>
+
+      <div class="p-6 sm:p-10 text-center space-y-6 bg-gradient-to-b from-white via-paper to-sand/50">
+        <div class="space-y-2">
+          <p class="text-xs sm:text-sm font-bold tracking-widest uppercase text-stone-600 mb-2">
+            English House 101 <span class="normal-case font-serif italic font-light tracking-normal text-clayDark ml-1 text-[11px] sm:text-xs">by Ahmad Dahlan (Alan)</span>
+          </p>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300/70">
+            <span>🚲</span> Interactive Lesson
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-stone-900 tracking-tight">
+            A Fun Day with Friends
+          </h1>
+          <p class="font-serif italic text-base sm:text-lg text-stone-600">
+            Simple Past Tense &amp; Weekend Stories
+          </p>
+        </div>
+
+        <form onsubmit="handleStartLearning(event)" class="max-w-md mx-auto space-y-4 text-left bg-white p-5 sm:p-6 rounded-2xl border border-amber-200 shadow-sm">
+          <div>
+            <label for="cover-student-name" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
+              Student Full Name <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="cover-student-name"
+              type="text"
+              required
+              placeholder="Type your full name to begin..."
+              oninput="syncStudentName(this.value)"
+              class="w-full px-4 py-3 text-sm sm:text-base rounded-xl border-2 border-amber-300/90 bg-paper focus:bg-white focus:outline-none focus:border-clay transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-base shadow-md transition active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Start Learning</span>
+            <span>→</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN LEARNING WORKSPACE                                               -->
+  <!-- ===================================================================== -->
+  <div id="main-app-container" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col">
+
+    <!-- HEADER & PANORAMIC PAPER-CUT/WATERCOLOR BANNER (NO TEXT INSIDE SVG) -->
+    <header class="rounded-3xl overflow-hidden shadow-md border border-amber-200/80 bg-white mb-5">
+      <div class="relative w-full aspect-[24/6] sm:aspect-[28/6] min-h-[145px] max-h-[220px] overflow-hidden watercolor-paper">
+        <svg id="default-watercolor-svg" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+          <defs>
+            <linearGradient id="paperSkyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#C8DFE8" />
+              <stop offset="55%" stop-color="#F7EBD3" />
+              <stop offset="100%" stop-color="#F5DFBC" />
+            </linearGradient>
+            <filter id="cutoutShadow" x="-15%" y="-15%" width="135%" height="145%">
+              <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#2C2A29" flood-opacity="0.18" />
+            </filter>
+          </defs>
+          <rect width="1200" height="320" fill="url(#paperSkyGrad)" />
+          <g fill="#F8F7F2" filter="url(#cutoutShadow)">
+            <ellipse cx="210" cy="76" rx="100" ry="25" />
+            <ellipse cx="640" cy="62" rx="130" ry="28" />
+            <ellipse cx="1015" cy="84" rx="112" ry="25" />
+          </g>
+          <path d="M0,214 Q280,175 580,212 T1200,196 L1200,320 L0,320 Z" fill="#7D9676" />
+          <path d="M0,252 Q360,220 720,254 T1200,236 L1200,320 L0,320 Z" fill="#A1B18E" />
+          <path d="M0,288 Q440,268 860,290 T1200,278 L1200,320 L0,320 Z" fill="#7E8D6F" />
+          <!-- Paper-Cut Big Park Tree -->
+          <g transform="translate(150,90)" filter="url(#cutoutShadow)">
+            <rect x="64" y="102" width="24" height="90" rx="6" fill="#8C6239" />
+            <circle cx="76" cy="76" r="52" fill="#4E878A" />
+            <circle cx="44" cy="96" r="34" fill="#5E8B7E" />
+            <circle cx="108" cy="96" r="34" fill="#7D9676" />
+          </g>
+          <!-- Paper-Cut Sun -->
+          <g transform="translate(960,82)" filter="url(#cutoutShadow)">
+            <circle cx="55" cy="55" r="40" fill="#E6A15C" />
+            <circle cx="55" cy="55" r="28" fill="#FDE68A" />
+          </g>
+          <!-- Paper-Cut Friends in the Park -->
+          <g transform="translate(555,198)" filter="url(#cutoutShadow)">
+            <path d="M-16,66 L-16,44 Q-16,28 0,28 Q16,28 16,44 L16,66 Z" fill="#4E878A" />
+            <circle cx="0" cy="14" r="13" fill="#D8AC84" />
+            <g transform="translate(56, 2)">
+              <path d="M-16,64 L-14,42 Q-12,28 0,28 Q12,28 14,42 L16,64 Z" fill="#D56B4E" />
+              <circle cx="0" cy="14" r="12" fill="#E3B991" />
+            </g>
+            <g transform="translate(110, 4)">
+              <path d="M-15,62 L-13,42 Q-11,28 0,28 Q11,28 13,42 L15,62 Z" fill="#E6A15C" />
+              <circle cx="0" cy="14" r="12" fill="#D8AC84" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-900/70 via-stone-900/25 to-stone-900/10 flex flex-col justify-end p-4 sm:p-6">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-200 mb-0.5">Interactive Lesson</span>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">English House 101</h1>
+          <p class="font-serif italic font-light text-white text-xs sm:text-sm">by Ahmad Dahlan (Alan)</p>
+        </div>
+      </div>
+
+      <div class="bg-sand/70 px-4 sm:px-6 py-2.5 border-t border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 flex-1">
+          <label for="student-name-input" class="text-xs font-semibold uppercase tracking-wider text-stone-600 whitespace-nowrap">Student:</label>
+          <input
+            id="student-name-input"
+            type="text"
+            placeholder="Student name..."
+            oninput="syncStudentName(this.value)"
+            class="w-full max-w-xs px-3 py-1 text-sm font-semibold rounded-xl border border-amber-300/90 bg-white focus:outline-none focus:ring-2 focus:ring-clay/40"
+          />
+        </div>
+        <div class="flex items-center gap-2 text-xs font-medium text-stone-600">
+          <span>Progress:</span>
+          <span id="header-progress-badge" class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold">0 / 4 Required</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- UNIFIED HAMBURGER NAVIGATION -->
+    <nav aria-label="Learning Sections" class="relative mb-5">
+      <div class="flex items-center justify-between gap-3 bg-white border border-amber-200/80 rounded-2xl px-4 py-2.5 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-400">Section:</span>
+          <span id="nav-active-label" class="text-sm sm:text-base font-bold text-stone-900 truncate">📖 Read &amp; Tap</span>
+        </div>
+        <button
+          id="hamburger-toggle-btn"
+          type="button"
+          onclick="toggleHamburgerMenu()"
+          aria-expanded="false"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-clay hover:bg-clayDark text-white text-sm font-bold shadow-sm transition active:scale-95 shrink-0"
+        >
+          <span id="hamburger-icon">☰</span>
+          <span>Menu</span>
+        </button>
+      </div>
+
+      <div id="hamburger-menu-panel" class="hidden absolute right-0 left-0 sm:left-auto sm:w-80 top-full mt-2 z-30 bg-white border-2 border-amber-200 rounded-2xl shadow-xl p-2 space-y-1">
+        <p class="px-3 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-stone-400">Study &amp; Learn</p>
+        <button type="button" onclick="selectMenuTab('story')" id="tab-btn-story" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-clay text-white"><span>📖 Read &amp; Tap</span></button>
+        <button type="button" onclick="selectMenuTab('flashcards')" id="tab-btn-flashcards" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50"><span>🗂️ Flashcards (20)</span></button>
+        <button type="button" onclick="selectMenuTab('grammar')" id="tab-btn-grammar" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50"><span>📚 Grammar Notes</span></button>
+        <div class="border-t border-stone-100 my-1"></div>
+        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-clayDark">Required Exercises (4)</p>
+        <button type="button" onclick="selectMenuTab('quiz')" id="tab-btn-quiz" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">❓ Comprehension (15)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-900 font-bold">Required</span>
+            <span id="badge-quiz" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <button type="button" onclick="selectMenuTab('builder')" id="tab-btn-builder" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">🧩 Sentence Builder (10)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-900 font-bold">Required</span>
+            <span id="badge-builder" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <button type="button" onclick="selectMenuTab('verbs')" id="tab-btn-verbs" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">✍️ Irregular Verbs V2 (15)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-900 font-bold">Required</span>
+            <span id="badge-verbs" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <button type="button" onclick="selectMenuTab('personal')" id="tab-btn-personal" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">💭 Personal / Opinion (10)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-900 font-bold">Required</span>
+            <span id="badge-personal" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <div class="border-t border-stone-100 my-1"></div>
+        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-sageDark">Optional Practice (2)</p>
+        <button type="button" onclick="selectMenuTab('writing')" id="tab-btn-writing" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">📝 Writing (80+ words)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-stone-100 text-stone-600 font-semibold">Optional</span>
+            <span id="badge-writing" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <button type="button" onclick="selectMenuTab('speaking')" id="tab-btn-speaking" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">🎙️ Speaking (10)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-stone-100 text-stone-600 font-semibold">Optional</span>
+            <span id="badge-speaking" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
+        <div class="border-t border-stone-100 my-1"></div>
+        <button type="button" onclick="selectMenuTab('summary')" id="tab-btn-summary" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50"><span>🏆 Result &amp; Send</span></button>
+      </div>
+    </nav>
+
+    <!-- SECTION 1: READ & TAP -->
+    <section id="section-story" class="tab-section space-y-4">
+      <div id="howto-story" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+        <span>💡</span>
+        <p><strong>How to Read &amp; Tap:</strong> Tap or click any word in the passage to hear American English pronunciation and see its English &amp; Bahasa Indonesia meaning.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <article id="story-container" class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-amber-200/80 font-serif text-base sm:text-lg leading-relaxed text-stone-800 space-y-4"></article>
+        <aside id="story-flashcard-slot" class="lg:col-span-5 lg:sticky lg:top-4 space-y-4"></aside>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="switchTab('grammar')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage hover:bg-sageDark text-white font-semibold text-sm shadow transition">
+          Continue to Grammar Notes <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FLASHCARDS -->
+    <section id="section-flashcards" class="tab-section hidden space-y-5">
+      <div id="fc-panel-wrapper" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-amber-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-stone-900">Key Words &amp; Phrases (20)</h2>
+          <div class="flex items-center gap-1.5">
+            <span id="fc-counter" class="px-2.5 py-1 rounded-xl bg-sand text-stone-800 font-bold text-xs">1 / 20</span>
+            <button type="button" onclick="shuffleFlashcards()" class="px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold">🔀 Shuffle</button>
+            <button type="button" onclick="toggleHowTo('flashcards')" class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">❓ How to</button>
+          </div>
+        </div>
+        <div id="howto-flashcards" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-950">
+          Tap the card to flip between the term and definition. Toggle Bahasa Indonesia on the back.
+        </div>
+        <div class="perspective-1000 w-full h-60 sm:h-64 cursor-pointer select-none" onclick="flipFlashcard()">
+          <div id="fc-inner" class="flip-card-inner">
+            <div class="flip-card-front bg-gradient-to-br from-amber-50 via-white to-orange-50 border-2 border-amber-200 shadow-sm p-6 flex flex-col items-center justify-center text-center gap-3">
+              <span id="fc-pos" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-clay/10 text-clay">Adjective</span>
+              <h3 id="fc-word" class="font-serif text-3xl sm:text-4xl font-bold text-stone-900">Wonderful</h3>
+              <button type="button" onclick="event.stopPropagation(); speakText(currentFlashcard().word, 'en-US')" class="px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 text-xs font-bold">🔊 Listen Pronunciation</button>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-teal-50 via-white to-emerald-50 border-2 border-sage/40 shadow-sm p-6 flex flex-col items-center justify-center text-center gap-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sageDark">English Meaning</span>
+              <p id="fc-english" class="font-serif text-base sm:text-lg font-semibold text-stone-900"></p>
+              <button type="button" onclick="event.stopPropagation(); toggleFlashcardIndo()" class="px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">
+                🇮🇩 <span id="fc-indo-toggle-label">Show Bahasa Indonesia</span>
+              </button>
+              <div id="fc-indo-box" class="hidden w-full max-w-xs p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">
+                <span id="fc-indonesian" class="text-sm font-bold text-stone-900"></span>
+                <button type="button" onclick="event.stopPropagation(); speakText(currentFlashcard().indonesian, 'id-ID')" class="text-xs font-semibold text-amber-900 hover:underline">🔊 Dengar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="prevFlashcard()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs sm:text-sm font-semibold">← Prev</button>
+          <button type="button" onclick="flipFlashcard()" class="px-4 py-2 rounded-xl bg-clay hover:bg-clayDark text-white text-xs sm:text-sm font-bold">🔄 Flip Card</button>
+          <button type="button" onclick="nextFlashcard()" class="px-3.5 py-2 rounded-xl bg-sage hover:bg-sageDark text-white text-xs sm:text-sm font-semibold">Next →</button>
+        </div>
+      </div>
+      <div id="fc-continue-bar" class="flex justify-end">
+        <button onclick="switchTab('grammar')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage hover:bg-sageDark text-white font-semibold text-sm shadow">Continue to Grammar Notes →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: GRAMMAR NOTES -->
+    <section id="section-grammar" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="border-b border-stone-200 pb-4">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Grammar Notes: Simple Past Tense</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-0.5">We use the Simple Past Tense to talk about actions or activities that started and finished in the past.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+            <h3 class="font-serif font-bold text-base text-clayDark">A. What is the Simple Past Tense?</h3>
+            <p class="text-stone-700"><em>I played badminton yesterday. She visited her grandmother last Sunday. We watched a movie last night. They went to the park two days ago.</em></p>
+            <p class="text-stone-600 text-xs"><strong>Time expressions:</strong> Yesterday, Last night, Last week, Last Sunday, Two days ago, A week ago, Last month, In 2024.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+            <h3 class="font-serif font-bold text-base text-sageDark">B. Positive Sentences</h3>
+            <p class="font-bold text-stone-800">Subject + Verb 2 + Object/Complement</p>
+            <p class="text-stone-700"><em>I played football yesterday. We went to the park last Saturday.</em> Regular verbs end in <em>-ed</em>; irregular verbs have different past forms.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-orange-50/70 border border-orange-200 space-y-2">
+            <h3 class="font-serif font-bold text-base text-clayDark">C. Negative Sentences</h3>
+            <p class="font-bold text-stone-800">Subject + did not (didn't) + Verb 1</p>
+            <p class="text-stone-700"><em>I didn't play football yesterday. We didn't go to the park.</em></p>
+            <p class="text-rose-700 text-xs font-semibold">Correct: I didn't go. | Incorrect: I didn't went.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-paper border border-amber-200 space-y-2">
+            <h3 class="font-serif font-bold text-base text-stone-900">D &amp; E. Yes/No &amp; WH-Questions</h3>
+            <p class="text-stone-700"><strong>Yes/No:</strong> <em>Did + Subject + Verb 1?</em> (e.g., <em>Did you play badminton yesterday?</em> — Yes, I did. / No, I didn't.)</p>
+            <p class="text-stone-700"><strong>WH-:</strong> <em>WH-word + did + Subject + Verb 1?</em> (e.g., <em>Where did you go last weekend?</em>)</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-sand/60 border border-amber-200 space-y-2 text-xs sm:text-sm">
+          <h3 class="font-serif font-bold text-base text-stone-900">F. Was and Were (no main action verb)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <p><strong>I / He / She / It</strong> → <strong>was</strong> (neg: <em>wasn't</em>)<br/><em>I was very happy yesterday. She was tired last night.</em></p>
+            <p><strong>You / We / They</strong> → <strong>were</strong> (neg: <em>weren't</em>)<br/><em>We were at the park. They were hungry.</em></p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <h3 class="font-serif font-bold text-base text-stone-900 mb-2">5. Common Irregular Verbs (Reference)</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-sand text-left">
+                <th class="p-2 border border-amber-200">Verb 1</th>
+                <th class="p-2 border border-amber-200">Verb 2</th>
+                <th class="p-2 border border-amber-200">Meaning</th>
+                <th class="p-2 border border-amber-200">Verb 1</th>
+                <th class="p-2 border border-amber-200">Verb 2</th>
+                <th class="p-2 border border-amber-200">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Go</td><td class="p-2 border border-stone-200">Went</td><td class="p-2 border border-stone-200">Pergi</td><td class="p-2 border border-stone-200 font-semibold">Have</td><td class="p-2 border border-stone-200">Had</td><td class="p-2 border border-stone-200">Memiliki/makan</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Eat</td><td class="p-2 border border-stone-200">Ate</td><td class="p-2 border border-stone-200">Makan</td><td class="p-2 border border-stone-200 font-semibold">Make</td><td class="p-2 border border-stone-200">Made</td><td class="p-2 border border-stone-200">Membuat</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Drink</td><td class="p-2 border border-stone-200">Drank</td><td class="p-2 border border-stone-200">Minum</td><td class="p-2 border border-stone-200 font-semibold">Come</td><td class="p-2 border border-stone-200">Came</td><td class="p-2 border border-stone-200">Datang</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">See</td><td class="p-2 border border-stone-200">Saw</td><td class="p-2 border border-stone-200">Melihat</td><td class="p-2 border border-stone-200 font-semibold">Get</td><td class="p-2 border border-stone-200">Got</td><td class="p-2 border border-stone-200">Mendapatkan</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Meet</td><td class="p-2 border border-stone-200">Met</td><td class="p-2 border border-stone-200">Bertemu</td><td class="p-2 border border-stone-200 font-semibold">Give</td><td class="p-2 border border-stone-200">Gave</td><td class="p-2 border border-stone-200">Memberikan</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Buy</td><td class="p-2 border border-stone-200">Bought</td><td class="p-2 border border-stone-200">Membeli</td><td class="p-2 border border-stone-200 font-semibold">Sit</td><td class="p-2 border border-stone-200">Sat</td><td class="p-2 border border-stone-200">Duduk</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Bring</td><td class="p-2 border border-stone-200">Brought</td><td class="p-2 border border-stone-200">Membawa</td><td class="p-2 border border-stone-200 font-semibold">Feel</td><td class="p-2 border border-stone-200">Felt</td><td class="p-2 border border-stone-200">Merasa</td></tr>
+              <tr><td class="p-2 border border-stone-200 font-semibold">Take</td><td class="p-2 border border-stone-200">Took</td><td class="p-2 border border-stone-200">Mengambil</td><td class="p-2 border border-stone-200" colspan="3"><em>Use V2 in +, V1 after did/didn't.</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="switchTab('quiz')" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sage hover:bg-sageDark text-white font-semibold text-sm shadow">Continue to Comprehension Quiz →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EXERCISE 1 COMPREHENSION QUIZ (15) -->
+    <section id="section-quiz" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Exercise 1: Reading Comprehension (15)</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Choose the best answer based on the passage.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quiz-score-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm"></span>
+            <button type="button" onclick="toggleHowTo('quiz')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">❓ How to</button>
+          </div>
+        </div>
+        <div id="howto-quiz" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-950">
+          Answer all 15 questions and click Submit Quiz to reveal your score. Use Change Answers to revise.
+        </div>
+        <div id="quiz-questions-list" class="space-y-4"></div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+          <button id="quiz-edit-btn" type="button" onclick="enableQuizEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
+          <button id="quiz-submit-btn" type="button" onclick="submitQuiz()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: EXERCISE 2 INTERACTIVE SENTENCE BUILDER (10) -->
+    <section id="section-builder" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Exercise 2: Grammar Practice — Sentence Builder (10)</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Tap word tiles to complete each Simple Past Tense sentence. Tap a tile in the tray to remove it.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="builder-score-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm"></span>
+            <button type="button" onclick="toggleHowTo('builder')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">❓ How to</button>
+          </div>
+        </div>
+        <div id="howto-builder" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-950">
+          Assemble each Simple Past Tense sentence in order, then click Submit Sentence Builder to grade.
+        </div>
+        <div id="builder-items-list" class="space-y-4"></div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+          <button id="builder-edit-btn" type="button" onclick="enableBuilderEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
+          <button id="builder-submit-btn" type="button" onclick="submitBuilder()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Sentence Builder</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: EXERCISE 3 IRREGULAR VERBS V2 (15 VERBS) -->
+    <section id="section-verbs" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Exercise 3: 15 Irregular Verbs (V2)</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Enter the Past Simple (V2) form for each verb — 15 points total.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="verbs-score-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm"></span>
+            <button type="button" onclick="toggleHowTo('verbs')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">❓ How to</button>
+          </div>
+        </div>
+        <div id="howto-verbs" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-950">
+          Type each V2 form directly or click <strong>Show Word Bank</strong> to tap words into the active box.
+        </div>
+
+        <!-- Toggleable Shuffled V2 Word Bank (hidden by default) -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="verbs-bank-toggle-btn" onclick="toggleVerbsBank()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 transition">
+              <span>📦</span> <span id="verbs-bank-toggle-label">Show Word Bank</span>
+            </button>
+            <span id="verbs-active-indicator" class="hidden px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 text-[11px] font-bold">Active: #1 Go (V2)</span>
+          </div>
+          <div id="verbs-bank-panel" class="hidden sticky top-2 z-20 p-3.5 rounded-2xl bg-sand/95 backdrop-blur border border-amber-200 shadow-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-stone-600">Shuffled V2 Word Bank — tap to fill active box</span>
+              <button type="button" onclick="shuffleVerbsBank()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">🔀 Shuffle</button>
+            </div>
+            <div id="verbs-word-bank" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="verbs-questions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+          <button id="verbs-edit-btn" type="button" onclick="enableVerbsEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
+          <button id="verbs-submit-btn" type="button" onclick="submitVerbs()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Irregular Verbs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: EXERCISE 4 PERSONAL & OPINION (10) -->
+    <section id="section-personal" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Exercise 4: Personal &amp; Opinion (10)</h2>
+            <p class="text-xs sm:text-sm text-stone-500">Required • Write full sentences for every question.</p>
+          </div>
+          <span id="personal-status-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm">✓ Submitted (10 / 10)</span>
+        </div>
+        <div id="personal-questions-list" class="space-y-3"></div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+          <button id="personal-edit-btn" type="button" onclick="enablePersonalEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
+          <button id="personal-submit-btn" type="button" onclick="submitPersonal()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Personal / Opinion</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8A: OPTIONAL WRITING (80+ WORDS) -->
+    <section id="section-writing" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold">Writing Practice (Optional, 80+ words)</h2>
+          <span id="writing-word-count-badge" class="px-3 py-1 rounded-xl bg-amber-100 font-bold text-xs sm:text-sm">0 / 80 words</span>
+        </div>
+        <textarea id="writing-textarea" rows="6" oninput="handleWritingInput(this.value)" placeholder="Write a paragraph about a fun day you spent with your friends or family using the Simple Past Tense..." class="w-full p-4 rounded-2xl border-2 border-amber-200 bg-paper focus:bg-white focus:outline-none focus:border-sage text-sm"></textarea>
+        <div class="flex justify-end gap-2">
+          <button id="writing-edit-btn" type="button" onclick="enableWritingEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Edit</button>
+          <button id="writing-submit-btn" type="button" onclick="submitWriting()" disabled class="px-6 py-3 rounded-2xl bg-stone-300 text-stone-500 font-bold text-sm cursor-not-allowed">Submit Writing</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8B: OPTIONAL SPEAKING (10) -->
+    <section id="section-speaking" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="speaking-counter" class="px-3 py-1 rounded-full bg-sand text-stone-700 text-xs font-bold">1 / 10</span>
+          <button type="button" onclick="speakText(currentSpeakingPrompt(), 'en-US')" class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold">🔊 Listen</button>
+        </div>
+        <h3 id="speaking-question-text" class="font-serif text-lg sm:text-xl font-bold text-stone-900 text-center"></h3>
+        <div id="speaking-transcript-box-wrap" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="speaking-record-btn" onclick="toggleSpeakingRecording()" class="px-4 py-2 rounded-xl bg-clay hover:bg-clayDark text-white text-xs font-bold">
+              🎙️ Record Answer
+            </button>
+            <button type="button" id="speaking-playback-btn" onclick="playbackSpeakingAudio()" disabled class="px-4 py-2 rounded-xl bg-stone-200 text-stone-400 text-xs font-bold cursor-not-allowed">
+              ▶️ Playback
+            </button>
+            <button type="button" onclick="resetSpeakingCurrent()" class="px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+              ↺ Reset
+            </button>
+          </div>
+          <p id="speaking-status-msg" class="text-center text-xs text-stone-500">Voice only: tap Record Answer to speak your response.</p>
+          <audio id="speaking-audio-player" class="hidden w-full" controls></audio>
+          <div class="w-full space-y-1">
+            <label for="speaking-transcript-box" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Voice Transcript (read-only)</label>
+            <textarea id="speaking-transcript-box" rows="3" readonly placeholder="Your spoken answer will appear here automatically..." class="w-full p-3 rounded-2xl border-2 border-amber-200 bg-sand/50 text-sm text-stone-800 cursor-not-allowed focus:outline-none"></textarea>
+          </div>
+          <div class="w-full space-y-1">
+            <label for="speaking-correction-box" class="block text-[11px] font-bold uppercase tracking-wider text-clayDark">Correction (optional)</label>
+            <textarea id="speaking-correction-box" rows="2" oninput="saveSpeakingCorrection(this.value)" placeholder="If you wish to edit or fix your transcript, write your correction here..." class="w-full p-3 rounded-2xl border-2 border-amber-200 bg-white text-sm text-stone-800 focus:outline-none focus:border-sage"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-center gap-2">
+          <button type="button" onclick="prevSpeakingPrompt()" class="px-4 py-2 rounded-xl bg-stone-100 text-xs font-bold">← Prev</button>
+          <button type="button" onclick="nextSpeakingPrompt()" class="px-4 py-2 rounded-xl bg-sage text-white text-xs font-bold">Next →</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-stone-200">
+          <span id="speaking-status-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm">✓ Submitted</span>
+          <button id="speaking-edit-btn" type="button" onclick="enableSpeakingEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
+          <button id="speaking-submit-btn" type="button" onclick="submitSpeaking()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Speaking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: RESULT & SEND -->
+    <section id="section-summary" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-amber-200/80 space-y-5">
+        <div class="border-b border-stone-200 pb-4">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Result &amp; Send</h2>
+          <p class="text-xs sm:text-sm text-stone-500">Save your PDF report, share via WhatsApp, and automatically send results to your teacher's Gmail.</p>
+        </div>
+
+        <div id="summary-locked-banner" class="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium">
+          Complete and submit all <strong>4 Required Exercises</strong> (Comprehension, Sentence Builder, Irregular Verbs, Personal / Opinion) to unlock <strong>Save PDF</strong> and <strong>Share WhatsApp</strong>.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-paper border border-amber-200 text-xs sm:text-sm">
+          <div>Student: <strong id="report-student-name">Student</strong></div>
+          <div>Date: <strong id="report-date">—</strong></div>
+          <div>Comprehension (15): <strong id="report-quiz-score">0 / 15</strong></div>
+          <div>Sentence Builder (10): <strong id="report-builder-score">0 / 10</strong></div>
+          <div>Irregular Verbs (15): <strong id="report-verbs-score">0 / 15</strong></div>
+          <div>Total Percent: <strong id="report-total-percent" class="text-clayDark">0%</strong></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="btn-save-pdf" type="button" onclick="savePDFToDevice()" disabled class="flex-1 py-4 rounded-2xl bg-stone-200 text-stone-400 font-bold cursor-not-allowed">
+            📄 Save PDF
+          </button>
+          <button id="btn-share-whatsapp" type="button" onclick="shareOnWhatsAppAsPDF()" disabled class="flex-1 py-4 rounded-2xl bg-stone-200 text-stone-400 font-bold cursor-not-allowed">
+            💬 Share WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBTLE FOOTER (triggers discreet Gmail test on click) -->
+    <footer class="mt-8 pt-4 pb-6 border-t border-amber-200/70 text-center">
+      <button
+        type="button"
+        onclick="sendTestEmail()"
+        class="text-xs text-stone-400 hover:text-stone-600 transition cursor-pointer select-none focus:outline-none"
+      >
+        English House 101 <span class="font-serif italic">by Ahmad Dahlan (Alan)</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- WORD POPOVER -->
+  <div id="word-popover" class="hidden fixed inset-x-0 bottom-6 z-50 flex justify-center px-4 pointer-events-none">
+    <div class="pointer-events-auto bg-white rounded-3xl shadow-2xl border-2 border-amber-300 p-5 relative max-w-md w-full">
+      <button onclick="closeWordPopover()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm">✕</button>
+      <div class="flex items-center gap-3 mb-2">
+        <button onclick="speakText(state.activePopoverWord, 'en-US')" class="w-10 h-10 rounded-2xl bg-clay text-white">🔊</button>
+        <h3 id="popover-word" class="font-serif text-2xl font-bold capitalize"></h3>
+      </div>
+      <p class="text-sm font-bold text-amber-900 bg-amber-50 p-2.5 rounded-xl mb-2" id="popover-indo"></p>
+      <p class="text-sm text-stone-700 bg-teal-50 p-2.5 rounded-xl" id="popover-eng"></p>
+    </div>
+  </div>
+
+  <script>
+    // Configurable Google Apps Script /exec endpoint for Gmail reporting
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTq8tFS18b8d39tAk9CmFdzGziWlCOFug5SlJQTlPxSh3-mRDDeHtEt230UAtcw0AC/exec";
+    let scriptUrl = DEFAULT_SCRIPT_URL;
+
+    const STORAGE_KEY = "a_fun_day_with_friends_session_v1";
+    const STORY_TITLE = "A Fun Day with Friends";
+
+    const STORY_PARAGRAPHS = [
+      "Last Saturday was a wonderful day for me. I spent the day with my three best friends, Rian, Dika, and Andi. We did many fun activities together, and we had a great time.",
+      "I woke up at seven o'clock in the morning. After taking a shower and having breakfast, I prepared my bag. I put some snacks, a bottle of water, my phone, and a small towel inside it. At eight o'clock, I met my friends in front of my house. We planned to go to the city park because the weather was sunny and beautiful.",
+      "We rode our bicycles to the park. It took us about twenty minutes to get there. When we arrived, we found a nice place under a big tree. We put our bags on the grass and sat together. First, we played badminton. Rian and I were on one team, while Dika and Andi were on the other team. We laughed a lot because Andi missed the shuttlecock many times!",
+      "After playing badminton, we felt hungry. We sat under the tree and ate our snacks. Dika brought some sandwiches, and Rian shared his chocolate biscuits with us. I also bought four bottles of cold water from a small shop near the park.",
+      "At noon, we walked around the park and took many pictures. We saw some beautiful flowers, colourful butterflies, and small birds. We also watched some children playing football. Before going home, we visited a small food stall and bought some meatballs. They were delicious!",
+      "At around three o'clock, we decided to go home. We were tired, but we felt very happy. When I arrived home, I took a shower and rested in my bedroom.",
+      "It was a simple day, but I really enjoyed it. I did not go to an expensive place or do anything special. I just spent time with my best friends. I hope we can have another fun day together next weekend."
+    ];
+
+    const WORD_DICTIONARY = {
+      "last": { id: "lalu / terakhir", en: "Most recent in time." },
+      "saturday": { id: "Sabtu", en: "The day of the week before Sunday." },
+      "was": { id: "adalah / dulu", en: "Past form of 'is' and 'am'." },
+      "a": { id: "sebuah / seorang", en: "One single thing or person." },
+      "wonderful": { id: "menyenangkan / luar biasa", en: "Very good or enjoyable." },
+      "day": { id: "hari", en: "A 24-hour period." },
+      "for": { id: "untuk / bagi", en: "Showing purpose or benefit." },
+      "me": { id: "saya / aku", en: "Object form of 'I'." },
+      "i": { id: "saya / aku", en: "The person speaking." },
+      "spent": { id: "menghabiskan", en: "Past form of 'spend' (used time)." },
+      "the": { id: "itu (kata sandang)", en: "Used before a specific noun." },
+      "with": { id: "dengan", en: "Together with." },
+      "my": { id: "milik saya / -ku", en: "Belonging to me." },
+      "three": { id: "tiga", en: "The number 3." },
+      "best": { id: "terbaik", en: "Most good or closest." },
+      "friends": { id: "teman-teman", en: "People you know and like well." },
+      "rian": { id: "Rian", en: "One of the writer's best friends." },
+      "dika": { id: "Dika", en: "One of the writer's best friends." },
+      "andi": { id: "Andi", en: "One of the writer's best friends." },
+      "we": { id: "kami / kita", en: "The speaker and others." },
+      "did": { id: "melakukan", en: "Past form of 'do'." },
+      "many": { id: "banyak", en: "A large number of." },
+      "fun": { id: "menyenangkan / seru", en: "Enjoyable and amusing." },
+      "activities": { id: "kegiatan / aktivitas", en: "Things that people do." },
+      "together": { id: "bersama-sama", en: "With each other." },
+      "and": { id: "dan", en: "Used to connect words or sentences." },
+      "had": { id: "memiliki / mengalami", en: "Past form of 'have'." },
+      "great": { id: "hebat / sangat menyenangkan", en: "Very good or enjoyable." },
+      "time": { id: "waktu", en: "A period or moment." },
+      "woke": { id: "bangun", en: "Past form of 'wake up'." },
+      "up": { id: "bangun (wake up)", en: "Used in 'wake up' to stop sleeping." },
+      "at": { id: "pada / di", en: "Used to show a time or place." },
+      "seven": { id: "tujuh", en: "The number 7." },
+      "o'clock": { id: "pukul / jam tepat", en: "Used after a number for the exact hour." },
+      "in": { id: "di / pada", en: "Inside a place or time period." },
+      "morning": { id: "pagi", en: "The early part of the day." },
+      "after": { id: "setelah", en: "Following in time." },
+      "taking": { id: "mengambil / mandi (taking a shower)", en: "From 'take a shower'." },
+      "shower": { id: "mandi", en: "Washing your body under falling water." },
+      "having": { id: "makan (having breakfast)", en: "From 'have breakfast'." },
+      "breakfast": { id: "sarapan", en: "The first meal of the day." },
+      "prepared": { id: "menyiapkan", en: "Got something ready." },
+      "bag": { id: "tas", en: "A container for carrying things." },
+      "put": { id: "menaruh / memasukkan", en: "Placed something somewhere." },
+      "some": { id: "beberapa", en: "An unspecified amount or number." },
+      "snacks": { id: "makanan ringan / camilan", en: "Small amounts of food eaten between meals." },
+      "bottle": { id: "botol", en: "A container for liquids." },
+      "of": { id: "dari / berisi", en: "Showing connection or contents." },
+      "water": { id: "air", en: "Clear liquid we drink." },
+      "phone": { id: "telepon / ponsel", en: "A mobile device for communication." },
+      "small": { id: "kecil", en: "Not large in size." },
+      "towel": { id: "handuk", en: "A cloth used for drying." },
+      "inside": { id: "di dalam", en: "In the inner part of something." },
+      "it": { id: "itu", en: "Refers to a thing or object." },
+      "eight": { id: "delapan", en: "The number 8." },
+      "met": { id: "bertemu", en: "Past form of 'meet'." },
+      "front": { id: "depan", en: "In 'in front of': ahead of or outside." },
+      "house": { id: "rumah", en: "A building where people live." },
+      "planned": { id: "merencanakan", en: "Past form of 'plan'." },
+      "to": { id: "ke / untuk", en: "Showing direction or purpose." },
+      "go": { id: "pergi", en: "To move from one place to another." },
+      "city": { id: "kota", en: "A large town." },
+      "park": { id: "taman", en: "A public green area." },
+      "because": { id: "karena", en: "For the reason that." },
+      "weather": { id: "cuaca", en: "The condition of the air, sun, and rain." },
+      "sunny": { id: "cerah", en: "With a lot of sunlight." },
+      "beautiful": { id: "indah / cantik", en: "Very pleasing to look at." },
+      "rode": { id: "mengendarai", en: "Past form of 'ride'." },
+      "our": { id: "milik kami / kita", en: "Belonging to us." },
+      "bicycles": { id: "sepeda", en: "Two-wheeled vehicles powered by pedaling." },
+      "took": { id: "membutuhkan (waktu)", en: "Past form of 'take'." },
+      "us": { id: "kami / kita", en: "Object form of 'we'." },
+      "about": { id: "sekitar", en: "Approximately." },
+      "twenty": { id: "dua puluh", en: "The number 20." },
+      "minutes": { id: "menit", en: "Units of 60 seconds." },
+      "get": { id: "sampai (get there)", en: "To arrive or reach." },
+      "there": { id: "di sana / ke sana", en: "In or to that place." },
+      "when": { id: "ketika", en: "At the time that." },
+      "arrived": { id: "tiba / sampai", en: "Got to a place." },
+      "found": { id: "menemukan", en: "Past form of 'find'." },
+      "nice": { id: "bagus / nyaman", en: "Pleasant and agreeable." },
+      "place": { id: "tempat", en: "A particular area or location." },
+      "under": { id: "di bawah", en: "Below something." },
+      "big": { id: "besar", en: "Large in size." },
+      "tree": { id: "pohon", en: "A tall plant with a trunk and leaves." },
+      "bags": { id: "tas-tas", en: "Plural of bag." },
+      "on": { id: "di atas", en: "Touching the surface of." },
+      "grass": { id: "rumput", en: "Short green plants covering the ground." },
+      "sat": { id: "duduk", en: "Past form of 'sit'." },
+      "first": { id: "pertama", en: "Before all others." },
+      "played": { id: "bermain", en: "Past form of 'play'." },
+      "badminton": { id: "bulu tangkis", en: "A sport played with rackets and a shuttlecock." },
+      "were": { id: "adalah / berada", en: "Past form of 'are'." },
+      "one": { id: "satu", en: "The number 1." },
+      "team": { id: "tim", en: "A group playing together." },
+      "while": { id: "sementara / sedangkan", en: "At the same time as; whereas." },
+      "other": { id: "lainnya", en: "The remaining one." },
+      "laughed": { id: "tertawa", en: "Past form of 'laugh'." },
+      "lot": { id: "banyak (a lot)", en: "Very much." },
+      "missed": { id: "meleset / gagal memukul", en: "Failed to hit or catch something." },
+      "shuttlecock": { id: "kok (bulu tangkis)", en: "The feathered object hit in badminton." },
+      "times": { id: "kali", en: "Occasions or repetitions." },
+      "playing": { id: "bermain", en: "From 'play'." },
+      "felt": { id: "merasa", en: "Past form of 'feel'." },
+      "hungry": { id: "lapar", en: "Wanting to eat food." },
+      "ate": { id: "makan", en: "Past form of 'eat'." },
+      "brought": { id: "membawa", en: "Past form of 'bring'." },
+      "sandwiches": { id: "roti lapis", en: "Bread with filling between slices." },
+      "shared": { id: "berbagi", en: "Gave part of something to others." },
+      "his": { id: "miliknya (laki-laki)", en: "Belonging to a boy or man." },
+      "chocolate": { id: "cokelat", en: "A sweet brown food." },
+      "biscuits": { id: "biskuit", en: "Sweet baked snacks." },
+      "also": { id: "juga", en: "In addition; too." },
+      "bought": { id: "membeli", en: "Past form of 'buy'." },
+      "four": { id: "empat", en: "The number 4." },
+      "bottles": { id: "botol-botol", en: "Plural of bottle." },
+      "cold": { id: "dingin", en: "At a low temperature." },
+      "from": { id: "dari", en: "Showing origin." },
+      "shop": { id: "toko / warung", en: "A place where things are sold." },
+      "near": { id: "dekat", en: "Not far away." },
+      "noon": { id: "siang / tengah hari", en: "Twelve o'clock in the day." },
+      "walked": { id: "berjalan", en: "Past form of 'walk'." },
+      "around": { id: "di sekitar / keliling", en: "On every side or through." },
+      "pictures": { id: "foto-foto / gambar", en: "Photographs." },
+      "saw": { id: "melihat", en: "Past form of 'see'." },
+      "flowers": { id: "bunga-bunga", en: "Colorful parts of plants." },
+      "colourful": { id: "penuh warna", en: "Full of bright colors." },
+      "butterflies": { id: "kupu-kupu", en: "Insects with colorful wings." },
+      "birds": { id: "burung-burung", en: "Animals with feathers and wings." },
+      "watched": { id: "menonton / melihat", en: "Past form of 'watch'." },
+      "children": { id: "anak-anak", en: "Young boys and girls." },
+      "football": { id: "sepak bola", en: "A sport played by kicking a ball." },
+      "before": { id: "sebelum", en: "Earlier than." },
+      "going": { id: "pergi", en: "From 'go'." },
+      "home": { id: "rumah", en: "The place where you live." },
+      "visited": { id: "mengunjungi", en: "Past form of 'visit'." },
+      "food": { id: "makanan", en: "Things we eat." },
+      "stall": { id: "kedai / warung", en: "A small open-fronted shop." },
+      "meatballs": { id: "bakso", en: "Round balls of cooked meat." },
+      "they": { id: "mereka", en: "Refers to people or things." },
+      "delicious": { id: "lezat / enak", en: "Very tasty." },
+      "decided": { id: "memutuskan", en: "Chose what to do." },
+      "tired": { id: "lelah / capek", en: "Needing rest." },
+      "but": { id: "tetapi", en: "Used to show contrast." },
+      "very": { id: "sangat", en: "To a high degree." },
+      "happy": { id: "bahagia / senang", en: "Feeling joy." },
+      "rested": { id: "beristirahat", en: "Relaxed after activities." },
+      "bedroom": { id: "kamar tidur", en: "A room used for sleeping." },
+      "simple": { id: "sederhana", en: "Easy and not complicated." },
+      "really": { id: "sungguh / benar-benar", en: "Very much; truly." },
+      "enjoyed": { id: "menikmati", en: "Past form of 'enjoy'." },
+      "not": { id: "tidak", en: "Makes a sentence negative." },
+      "an": { id: "sebuah", en: "Used before vowel sounds." },
+      "expensive": { id: "mahal", en: "Costing a lot of money." },
+      "or": { id: "atau", en: "Used to show choices." },
+      "do": { id: "melakukan", en: "To perform an action." },
+      "anything": { id: "apa pun", en: "Any thing at all." },
+      "special": { id: "spesial / istimewa", en: "Different and better than usual." },
+      "just": { id: "hanya", en: "Simply; only." },
+      "hope": { id: "berharap", en: "To want something to happen." },
+      "can": { id: "bisa / dapat", en: "Be able to." },
+      "have": { id: "memiliki / mengadakan", en: "To own or experience." },
+      "another": { id: "lainnya / satu lagi", en: "One more." },
+      "next": { id: "berikutnya / depan", en: "Coming immediately after." },
+      "weekend": { id: "akhir pekan", en: "Saturday and Sunday." }
+    };
+
+    function lookupWordEntry(rawWord) {
+      const base = (rawWord || "").toLowerCase().replace(/^'+|'+$/g, "");
+      if (WORD_DICTIONARY[base]) return WORD_DICTIONARY[base];
+      const candidates = [
+        base.replace(/ies$/, "y"),
+        base.replace(/ves$/, "f"),
+        base.replace(/(es|s)$/, ""),
+        base.replace(/ing$/, ""),
+        base.replace(/ed$/, "")
+      ];
+      for (const c of candidates) {
+        if (c && WORD_DICTIONARY[c]) return WORD_DICTIONARY[c];
+      }
+      return { id: "kosakata bacaan", en: "Vocabulary from the passage." };
+    }
+
+    const FLASHCARDS_DATA = [
+      { word: "Wonderful", pos: "Adjective", english: "Very good or enjoyable.", indonesian: "Luar biasa / menyenangkan" },
+      { word: "Spend time", pos: "Phrase", english: "To use time doing something.", indonesian: "Menghabiskan waktu" },
+      { word: "Best friends", pos: "Noun Phrase", english: "Your closest friends.", indonesian: "Sahabat terbaik" },
+      { word: "Wake up", pos: "Phrase", english: "To stop sleeping.", indonesian: "Bangun tidur" },
+      { word: "Prepare", pos: "Verb", english: "To get something ready.", indonesian: "Menyiapkan" },
+      { word: "Snacks", pos: "Noun", english: "Small amounts of food eaten between meals.", indonesian: "Camilan / makanan ringan" },
+      { word: "Bottle of water", pos: "Noun Phrase", english: "A container filled with water.", indonesian: "Sebotol air" },
+      { word: "Meet", pos: "Verb", english: "To see someone.", indonesian: "Bertemu" },
+      { word: "City park", pos: "Noun Phrase", english: "A public green area in a city.", indonesian: "Taman kota" },
+      { word: "Sunny", pos: "Adjective", english: "With a lot of sunlight.", indonesian: "Cerah" },
+      { word: "Ride a bicycle", pos: "Phrase", english: "To travel using a bicycle.", indonesian: "Mengendarai sepeda" },
+      { word: "Arrive", pos: "Verb", english: "To get to a place.", indonesian: "Tiba / sampai" },
+      { word: "Under a tree", pos: "Phrase", english: "Below a tree.", indonesian: "Di bawah pohon" },
+      { word: "Badminton", pos: "Noun", english: "A sport played with rackets and a shuttlecock.", indonesian: "Bulu tangkis" },
+      { word: "Miss", pos: "Verb", english: "To fail to hit or catch something.", indonesian: "Meleset / gagal memukul" },
+      { word: "Feel hungry", pos: "Phrase", english: "To want to eat food.", indonesian: "Merasa lapar" },
+      { word: "Share", pos: "Verb", english: "To give part of something to another person.", indonesian: "Berbagi" },
+      { word: "Take pictures", pos: "Phrase", english: "To make photographs.", indonesian: "Mengambil foto" },
+      { word: "Decide", pos: "Verb", english: "To choose what to do.", indonesian: "Memutuskan" },
+      { word: "Rest", pos: "Verb", english: "To relax after working or doing activities.", indonesian: "Beristirahat" }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      { q: "When did the writer spend the day with his friends?", options: ["Last Sunday", "Last Saturday", "Yesterday", "Last Friday"], answer: 1 },
+      { q: "Who were the writer's three best friends?", options: ["Rian, Budi, and Andi", "Rian, Dika, and Andi", "Dika, Tono, and Andi", "Rian, Dika, and Sari"], answer: 1 },
+      { q: "What time did the writer wake up?", options: ["Six o'clock", "Seven o'clock", "Eight o'clock", "Nine o'clock"], answer: 1 },
+      { q: "What did he put inside his bag?", options: ["Books, pens, and lunch", "Snacks, a bottle of water, phone, and a small towel", "Only a racket and ball", "A jacket and umbrella"], answer: 1 },
+      { q: "Where did the friends meet?", options: ["At the city park", "At school", "In front of the writer's house", "At a food stall"], answer: 2 },
+      { q: "Why did they go to the city park?", options: ["It was raining", "The weather was sunny and beautiful", "There was a concert", "It was very close to school"], answer: 1 },
+      { q: "How did they travel to the park?", options: ["By bus", "By car", "On foot", "By bicycle"], answer: 3 },
+      { q: "How long did it take them to get there?", options: ["Ten minutes", "Fifteen minutes", "Twenty minutes", "Thirty minutes"], answer: 2 },
+      { q: "What game did they play first?", options: ["Football", "Badminton", "Basketball", "Volleyball"], answer: 1 },
+      { q: "Who was on the writer's team?", options: ["Dika", "Andi", "Rian", "His brother"], answer: 2 },
+      { q: "Why did they laugh at Andi?", options: ["He fell on the grass", "He missed the shuttlecock many times", "He lost his phone", "He forgot his snacks"], answer: 1 },
+      { q: "What food did Dika bring?", options: ["Chocolate biscuits", "Meatballs", "Sandwiches", "Fried rice"], answer: 2 },
+      { q: "What did they see when they walked around the park?", options: ["Beautiful flowers, colourful butterflies, and small birds", "Tall buildings and cars", "Cats and dogs only", "A swimming pool"], answer: 0 },
+      { q: "What food did they buy before going home?", options: ["Sandwiches", "Noodles", "Meatballs", "Ice cream"], answer: 2 },
+      { q: "How did the writer feel at the end of the day?", options: ["Bored and sad", "Tired, but very happy", "Angry and hungry", "Sleepy and annoyed"], answer: 1 }
+    ];
+
+    const BUILDER_ITEMS = [
+      { target: ["We", "went", "to", "the", "park", "last", "Sunday."], bank: ["park", "went", "Sunday.", "We", "last", "to", "the"] },
+      { target: ["My", "friends", "played", "football", "yesterday."], bank: ["yesterday.", "played", "My", "football", "friends"] },
+      { target: ["She", "ate", "fried", "rice", "last", "night."], bank: ["night.", "ate", "She", "rice", "last", "fried"] },
+      { target: ["I", "met", "my", "cousin", "two", "days", "ago."], bank: ["ago.", "met", "I", "days", "my", "two", "cousin"] },
+      { target: ["They", "watched", "a", "movie", "last", "weekend."], bank: ["weekend.", "watched", "They", "movie", "last", "a"] },
+      { target: ["He", "bought", "a", "new", "bicycle", "yesterday."], bank: ["yesterday.", "bought", "He", "bicycle", "a", "new"] },
+      { target: ["We", "didn't", "visit", "the", "museum", "last", "week."], bank: ["week.", "didn't", "We", "museum", "visit", "last", "the"] },
+      { target: ["My", "brother", "didn't", "come", "to", "the", "party."], bank: ["party.", "didn't", "My", "come", "brother", "the", "to"] },
+      { target: ["Did", "you", "see", "my", "teacher", "yesterday?"], bank: ["yesterday?", "you", "Did", "teacher", "my", "see"] },
+      { target: ["Where", "did", "they", "go", "last", "Saturday?"], bank: ["Saturday?", "did", "Where", "go", "they", "last"] }
+    ];
+
+    const VERBS_15 = [
+      { v1: "Go", v2: ["went"], meaning: "Pergi" },
+      { v1: "Eat", v2: ["ate"], meaning: "Makan" },
+      { v1: "Drink", v2: ["drank"], meaning: "Minum" },
+      { v1: "See", v2: ["saw"], meaning: "Melihat" },
+      { v1: "Meet", v2: ["met"], meaning: "Bertemu" },
+      { v1: "Buy", v2: ["bought"], meaning: "Membeli" },
+      { v1: "Bring", v2: ["brought"], meaning: "Membawa" },
+      { v1: "Take", v2: ["took"], meaning: "Mengambil" },
+      { v1: "Have", v2: ["had"], meaning: "Memiliki/makan" },
+      { v1: "Make", v2: ["made"], meaning: "Membuat" },
+      { v1: "Come", v2: ["came"], meaning: "Datang" },
+      { v1: "Get", v2: ["got"], meaning: "Mendapatkan" },
+      { v1: "Give", v2: ["gave"], meaning: "Memberikan" },
+      { v1: "Sit", v2: ["sat"], meaning: "Duduk" },
+      { v1: "Feel", v2: ["felt"], meaning: "Merasa" }
+    ];
+
+    const VERBS_BANK_WORDS = VERBS_15.map(v => v.v2[0]).sort(() => Math.random() - 0.5);
+
+    const PERSONAL_QUESTIONS = [
+      "Who are your best friends? What are their names?",
+      "Where did you go with your friends last weekend?",
+      "What activities did you do together?",
+      "What games did you play when you were younger?",
+      "What food did you eat the last time you went out with your friends?",
+      "Did you take any pictures with your friends recently? Describe them.",
+      "Where did you go on your last holiday?",
+      "What was the funniest thing that happened when you were with your friends?",
+      "Do you prefer spending time with friends at home or outside? Why?",
+      "If you had a free day with your friends, where would you go and what would you do?"
+    ];
+
+    const state = {
+      studentName: "",
+      currentTab: "story",
+      activePopoverWord: "",
+      fcIndex: 0,
+      fcFlipped: false,
+      fcShowIndo: false,
+      quizAnswers: Array(15).fill(null),
+      quizSubmitted: false,
+      quizScore: 0,
+      builderTray: BUILDER_ITEMS.map(() => []),
+      builderSubmitted: false,
+      builderScore: 0,
+      verbAnswers: VERBS_15.map(() => ""),
+      verbsSubmitted: false,
+      verbsScore: 0,
+      verbsBankOpen: false,
+      activeVerbIndex: 0,
+      personalAnswers: Array(10).fill(""),
+      personalSubmitted: false,
+      writingText: "",
+      writingWordCount: 0,
+      writingSubmitted: false,
+      speakingIndex: 0,
+      speakingAnswers: Array(10).fill(""),
+      speakingCorrections: Array(10).fill(""),
+      speakingAudioUrls: {},
+      speakingSubmitted: false,
+      speakingRecording: false,
+      mediaRecorder: null,
+      mediaChunks: [],
+      speechRecognizer: null
+    };
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && typeof data === "object") {
+          Object.assign(state, data);
+          if (data.scriptUrl) scriptUrl = data.scriptUrl;
+        }
+      } catch (e) {}
+      state.speakingIndex = 0;
+      state.speakingAnswers = Array.isArray(state.speakingAnswers) ? state.speakingAnswers : Array(10).fill("");
+      state.speakingCorrections = Array.isArray(state.speakingCorrections) ? state.speakingCorrections : Array(10).fill("");
+      state.speakingAudioUrls = {};
+      state.speakingRecording = false;
+      state.mediaRecorder = null;
+      state.mediaChunks = [];
+      state.speechRecognizer = null;
+    }
+
+    function saveSession() {
+      try {
+        const { mediaRecorder, speechRecognizer, ...persistable } = state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...persistable, scriptUrl }));
+      } catch (e) {}
+    }
+
+    window.onload = function () {
+      restoreSession();
+      const svg = document.getElementById("default-watercolor-svg");
+      const wrap = document.getElementById("cover-svg-wrapper");
+      if (svg && wrap) {
+        const c = svg.cloneNode(true);
+        c.removeAttribute("id");
+        wrap.appendChild(c);
+      }
+
+      renderStory();
+      renderFlashcard();
+      mountFlashcardPanel("story");
+      renderQuiz();
+      renderBuilder();
+      renderVerbs();
+      renderPersonal();
+      renderSpeaking();
+
+      if (state.writingText) {
+        document.getElementById("writing-textarea").value = state.writingText;
+        handleWritingInput(state.writingText);
+      }
+
+      if (state.studentName) {
+        syncStudentName(state.studentName);
+        document.getElementById("cover-screen").classList.add("hidden");
+        document.getElementById("main-app-container").classList.remove("hidden");
+        switchTab(state.currentTab || "story");
+      }
+      updateProgress();
+    };
+
+    function showToast(msg, type = "info") {
+      const c = document.getElementById("toast-container");
+      const d = document.createElement("div");
+      const cls = type === "error" ? "bg-rose-800 text-white" : type === "success" ? "bg-emerald-800 text-white" : "bg-stone-900 text-white";
+      d.className = "pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold " + cls;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3000);
+    }
+
+    function toggleHowTo(key) {
+      const el = document.getElementById("howto-" + key);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function syncStudentName(val) {
+      state.studentName = val.trim();
+      ["cover-student-name", "student-name-input"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== val) el.value = val;
+      });
+      const r = document.getElementById("report-student-name");
+      if (r) r.textContent = state.studentName || "Student";
+      saveSession();
+    }
+
+    function handleStartLearning(e) {
+      e.preventDefault();
+      if (!state.studentName) return showToast("Please enter your full name.", "error");
+      document.getElementById("cover-screen").classList.add("hidden");
+      document.getElementById("main-app-container").classList.remove("hidden");
+      saveSession();
+      switchTab("story");
+    }
+
+    function toggleHamburgerMenu(forceClose) {
+      const panel = document.getElementById("hamburger-menu-panel");
+      const open = forceClose ? false : panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !open);
+      document.getElementById("hamburger-icon").textContent = open ? "✕" : "☰";
+    }
+
+    function selectMenuTab(tab) {
+      toggleHamburgerMenu(true);
+      switchTab(tab);
+    }
+
+    const LABELS = {
+      story: "📖 Read & Tap",
+      flashcards: "🗂️ Flashcards (20)",
+      grammar: "📚 Grammar Notes",
+      quiz: "❓ Comprehension (15)",
+      builder: "🧩 Sentence Builder (10)",
+      verbs: "✍️ Irregular Verbs V2 (15)",
+      personal: "💭 Personal / Opinion (10)",
+      writing: "📝 Writing (80+ words)",
+      speaking: "🎙️ Speaking (10)",
+      summary: "🏆 Result & Send"
+    };
+
+    function switchTab(tab) {
+      state.currentTab = tab;
+      saveSession();
+      if (tab === "story") mountFlashcardPanel("story");
+      if (tab === "flashcards") mountFlashcardPanel("flashcards");
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      const sec = document.getElementById("section-" + tab);
+      if (sec) sec.classList.remove("hidden");
+      document.getElementById("nav-active-label").textContent = LABELS[tab] || tab;
+      document.querySelectorAll(".menu-tab-btn").forEach(btn => {
+        btn.classList.remove("bg-clay", "text-white");
+        btn.classList.add("text-stone-700", "hover:bg-amber-50");
+      });
+      const activeBtn = document.getElementById("tab-btn-" + tab);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-stone-700", "hover:bg-amber-50");
+        activeBtn.classList.add("bg-clay", "text-white");
+      }
+      if (tab === "summary") updateSummary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function speakText(text, lang) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const targetLang = lang || "en-US";
+      u.lang = targetLang;
+      u.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (voices.length && targetLang.startsWith("en")) {
+        // Strictly prefer American English (en-US) voices
+        const aeVoice =
+          voices.find(v => /^en[-_]US$/i.test(v.lang)) ||
+          voices.find(v => /en[-_]US/i.test(v.lang)) ||
+          voices.find(v => /US English|American/i.test(v.name));
+        if (aeVoice) u.voice = aeVoice;
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderStory() {
+      const el = document.getElementById("story-container");
+      el.innerHTML = '<div class="flex items-center justify-between border-b border-amber-200 pb-3"><h2 class="font-serif text-2xl font-bold">' + STORY_TITLE + '</h2><button type="button" onclick="toggleHowTo(\'story\')" class="font-sans text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900">❓ How to</button></div>';
+      STORY_PARAGRAPHS.forEach(para => {
+        const p = document.createElement("p");
+        p.className = "text-justify";
+        para.split(/(\s+)/).forEach(tok => {
+          if (/^\s+$/.test(tok)) return p.appendChild(document.createTextNode(tok));
+          const m = tok.match(/^([“"'(]*)([A-Za-z']+?)([.,!?;:”"')]*)$/);
+          if (!m) return p.appendChild(document.createTextNode(tok));
+          if (m[1]) p.appendChild(document.createTextNode(m[1]));
+          const s = document.createElement("span");
+          s.textContent = m[2];
+          s.className = "story-word";
+          s.onclick = () => {
+            document.querySelectorAll(".story-word").forEach(x => x.classList.remove("active-word"));
+            s.classList.add("active-word");
+            const d = lookupWordEntry(m[2]);
+            state.activePopoverWord = m[2];
+            document.getElementById("popover-word").textContent = m[2];
+            document.getElementById("popover-indo").textContent = "🇮🇩 " + d.id;
+            document.getElementById("popover-eng").textContent = "🇬🇧 " + d.en;
+            document.getElementById("word-popover").classList.remove("hidden");
+            speakText(m[2], "en-US");
+          };
+          p.appendChild(s);
+          if (m[3]) p.appendChild(document.createTextNode(m[3]));
+        });
+        el.appendChild(p);
+      });
+    }
+    function closeWordPopover() { document.getElementById("word-popover").classList.add("hidden"); }
+
+    function currentFlashcard() { return FLASHCARDS_DATA[state.fcIndex]; }
+    function mountFlashcardPanel(target) {
+      const panel = document.getElementById("fc-panel-wrapper");
+      const slot = document.getElementById("story-flashcard-slot");
+      const bar = document.getElementById("fc-continue-bar");
+      const sec = document.getElementById("section-flashcards");
+      if (target === "story" && panel.parentElement !== slot) slot.appendChild(panel);
+      if (target === "flashcards" && panel.parentElement !== sec) sec.insertBefore(panel, bar);
+    }
+    function renderFlashcard() {
+      const c = currentFlashcard();
+      document.getElementById("fc-counter").textContent = (state.fcIndex + 1) + " / 20";
+      document.getElementById("fc-pos").textContent = c.pos;
+      document.getElementById("fc-word").textContent = c.word;
+      document.getElementById("fc-english").textContent = c.english;
+      document.getElementById("fc-indonesian").textContent = c.indonesian;
+      document.getElementById("fc-indo-box").classList.toggle("hidden", !state.fcShowIndo);
+      document.getElementById("fc-indo-toggle-label").textContent = state.fcShowIndo ? "Hide Bahasa Indonesia" : "Show Bahasa Indonesia";
+      document.getElementById("fc-inner").classList.toggle("is-flipped", state.fcFlipped);
+    }
+    function flipFlashcard() { state.fcFlipped = !state.fcFlipped; renderFlashcard(); }
+    function toggleFlashcardIndo() { state.fcShowIndo = !state.fcShowIndo; renderFlashcard(); }
+    function nextFlashcard() { state.fcIndex = (state.fcIndex + 1) % 20; state.fcFlipped = false; renderFlashcard(); }
+    function prevFlashcard() { state.fcIndex = (state.fcIndex - 1 + 20) % 20; state.fcFlipped = false; renderFlashcard(); }
+    function shuffleFlashcards() { FLASHCARDS_DATA.sort(() => Math.random() - 0.5); state.fcIndex = 0; state.fcFlipped = false; renderFlashcard(); }
+
+    function renderQuiz() {
+      const list = document.getElementById("quiz-questions-list");
+      list.innerHTML = "";
+      QUIZ_QUESTIONS.forEach((item, qi) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-stone-200 bg-paper/60 space-y-2";
+        card.innerHTML = '<p class="font-semibold text-sm sm:text-base">' + (qi + 1) + '. ' + item.q + '</p>';
+        const g = document.createElement("div");
+        g.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
+        item.options.forEach((opt, oi) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.disabled = state.quizSubmitted;
+          let cls = "text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm ";
+          if (!state.quizSubmitted) cls += state.quizAnswers[qi] === oi ? "bg-amber-100 border-clay font-bold" : "bg-white border-stone-200";
+          else cls += oi === item.answer ? "bg-emerald-100 border-emerald-500 font-bold" : state.quizAnswers[qi] === oi ? "bg-rose-100 border-rose-500" : "bg-white/60 border-stone-200 text-stone-400";
+          b.className = cls;
+          b.textContent = String.fromCharCode(65 + oi) + ". " + opt;
+          b.onclick = () => { state.quizAnswers[qi] = oi; saveSession(); renderQuiz(); };
+          g.appendChild(b);
+        });
+        card.appendChild(g);
+        list.appendChild(card);
+      });
+    }
+    function submitQuiz() {
+      if (state.quizAnswers.includes(null)) return showToast("Answer all 15 questions first.", "error");
+      state.quizScore = QUIZ_QUESTIONS.reduce((s, q, i) => s + (state.quizAnswers[i] === q.answer ? 1 : 0), 0);
+      state.quizSubmitted = true;
+      document.getElementById("quiz-score-banner").textContent = "Score: " + state.quizScore + " / 15";
+      document.getElementById("quiz-score-banner").classList.remove("hidden");
+      document.getElementById("quiz-submit-btn").classList.add("hidden");
+      document.getElementById("quiz-edit-btn").classList.remove("hidden");
+      document.getElementById("badge-quiz").classList.remove("hidden");
+      saveSession();
+      renderQuiz();
+      updateProgress();
+      showToast("Comprehension Quiz submitted!", "success");
+    }
+    function enableQuizEdit() {
+      state.quizSubmitted = false;
+      document.getElementById("quiz-score-banner").classList.add("hidden");
+      document.getElementById("quiz-submit-btn").classList.remove("hidden");
+      document.getElementById("quiz-edit-btn").classList.add("hidden");
+      saveSession();
+      renderQuiz();
+    }
+
+    function renderBuilder() {
+      const list = document.getElementById("builder-items-list");
+      list.innerHTML = "";
+      BUILDER_ITEMS.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-stone-200 bg-paper/60 space-y-2.5";
+        const tray = state.builderTray[idx];
+        const trayDiv = document.createElement("div");
+        trayDiv.className = "min-h-[46px] p-2.5 rounded-xl bg-white border-2 border-dashed border-amber-300 flex flex-wrap gap-1.5 items-center";
+        trayDiv.innerHTML = '<span class="text-xs font-bold text-stone-400 mr-1">' + (idx + 1) + '.</span>';
+        tray.forEach((tok, ti) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.disabled = state.builderSubmitted;
+          chip.className = "px-2.5 py-1 rounded-lg bg-clay text-white text-xs font-bold";
+          chip.textContent = tok;
+          chip.onclick = () => { tray.splice(ti, 1); saveSession(); renderBuilder(); };
+          trayDiv.appendChild(chip);
+        });
+        card.appendChild(trayDiv);
+
+        const bankDiv = document.createElement("div");
+        bankDiv.className = "flex flex-wrap gap-1.5";
+        item.bank.forEach(tok => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.disabled = state.builderSubmitted;
+          b.className = "px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold";
+          b.textContent = tok;
+          b.onclick = () => { tray.push(tok); saveSession(); renderBuilder(); };
+          bankDiv.appendChild(b);
+        });
+        card.appendChild(bankDiv);
+
+        if (state.builderSubmitted) {
+          const ok = tray.join(" ") === item.target.join(" ");
+          const fb = document.createElement("p");
+          fb.className = "text-xs font-bold " + (ok ? "text-emerald-700" : "text-rose-700");
+          fb.textContent = ok ? "✓ Correct!" : "Expected: " + item.target.join(" ");
+          card.appendChild(fb);
+        }
+        list.appendChild(card);
+      });
+    }
+    function submitBuilder() {
+      state.builderScore = BUILDER_ITEMS.reduce((s, item, i) => s + (state.builderTray[i].join(" ") === item.target.join(" ") ? 1 : 0), 0);
+      state.builderSubmitted = true;
+      document.getElementById("builder-score-banner").textContent = "Score: " + state.builderScore + " / 10";
+      document.getElementById("builder-score-banner").classList.remove("hidden");
+      document.getElementById("builder-submit-btn").classList.add("hidden");
+      document.getElementById("builder-edit-btn").classList.remove("hidden");
+      document.getElementById("badge-builder").classList.remove("hidden");
+      saveSession();
+      renderBuilder();
+      updateProgress();
+      showToast("Sentence Builder submitted!", "success");
+    }
+    function enableBuilderEdit() {
+      state.builderSubmitted = false;
+      document.getElementById("builder-score-banner").classList.add("hidden");
+      document.getElementById("builder-submit-btn").classList.remove("hidden");
+      document.getElementById("builder-edit-btn").classList.add("hidden");
+      saveSession();
+      renderBuilder();
+    }
+
+    function renderVerbs() {
+      const bankPanel = document.getElementById("verbs-bank-panel");
+      const bankLabel = document.getElementById("verbs-bank-toggle-label");
+      const indicator = document.getElementById("verbs-active-indicator");
+      const bankEl = document.getElementById("verbs-word-bank");
+      if (bankPanel) bankPanel.classList.toggle("hidden", !state.verbsBankOpen);
+      if (bankLabel) bankLabel.textContent = state.verbsBankOpen ? "Hide Word Bank" : "Show Word Bank";
+      if (indicator) {
+        indicator.classList.toggle("hidden", !state.verbsBankOpen || state.verbsSubmitted);
+        indicator.textContent = "Active: #" + (state.activeVerbIndex + 1) + " " + VERBS_15[state.activeVerbIndex].v1 + " (V2)";
+      }
+      if (bankEl) {
+        bankEl.innerHTML = "";
+        VERBS_BANK_WORDS.forEach(word => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = state.verbsSubmitted;
+          btn.textContent = word;
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold border transition bg-white hover:bg-teal-100 text-stone-800 border-sage/40 active:scale-95";
+          btn.onclick = () => insertVerbFromBank(word);
+          bankEl.appendChild(btn);
+        });
+      }
+
+      const list = document.getElementById("verbs-questions-list");
+      list.innerHTML = "";
+      VERBS_15.forEach((v, i) => {
+        const card = document.createElement("div");
+        const isRowActive = !state.verbsSubmitted && state.verbsBankOpen && state.activeVerbIndex === i;
+        card.className = "p-3.5 rounded-2xl border flex items-center justify-between gap-2 transition " + (isRowActive ? "border-sage bg-teal-50/40" : "border-stone-200 bg-paper/60");
+        card.innerHTML = '<div><span class="font-serif font-bold text-sm">' + (i + 1) + '. ' + v.v1 + '</span><span class="block text-[11px] text-stone-400">' + v.meaning + '</span></div>';
+        const i2 = document.createElement("input");
+        i2.placeholder = "V2";
+        i2.disabled = state.verbsSubmitted;
+        i2.value = state.verbAnswers[i] || "";
+        i2.className = "w-28 px-2.5 py-1.5 rounded-lg border text-xs font-bold text-center focus:outline-none " + (isRowActive ? "border-sage ring-2 ring-sage/30 bg-white" : "border-stone-300 bg-white");
+        i2.onfocus = () => { state.activeVerbIndex = i; updateActiveVerbIndicator(); };
+        i2.oninput = e => { state.verbAnswers[i] = e.target.value; saveSession(); };
+        if (state.verbsSubmitted) {
+          const ok = v.v2.includes((state.verbAnswers[i] || "").trim().toLowerCase());
+          i2.className += ok ? " bg-emerald-100 border-emerald-500" : " bg-rose-100 border-rose-500";
+        }
+        card.appendChild(i2);
+        list.appendChild(card);
+      });
+    }
+    function toggleVerbsBank() {
+      state.verbsBankOpen = !state.verbsBankOpen;
+      renderVerbs();
+    }
+    function shuffleVerbsBank() {
+      VERBS_BANK_WORDS.sort(() => Math.random() - 0.5);
+      renderVerbs();
+    }
+    function updateActiveVerbIndicator() {
+      const indicator = document.getElementById("verbs-active-indicator");
+      if (indicator && state.verbsBankOpen && !state.verbsSubmitted) {
+        indicator.textContent = "Active: #" + (state.activeVerbIndex + 1) + " " + VERBS_15[state.activeVerbIndex].v1 + " (V2)";
+      }
+    }
+    function insertVerbFromBank(word) {
+      if (state.verbsSubmitted) return;
+      state.verbAnswers[state.activeVerbIndex] = word;
+      const nextIdx = state.verbAnswers.findIndex((a, idx) => idx > state.activeVerbIndex && !a.trim());
+      const fallbackIdx = nextIdx !== -1 ? nextIdx : state.verbAnswers.findIndex(a => !a.trim());
+      if (fallbackIdx !== -1) state.activeVerbIndex = fallbackIdx;
+      saveSession();
+      renderVerbs();
+    }
+    function submitVerbs() {
+      let sc = 0;
+      VERBS_15.forEach((v, i) => {
+        if (v.v2.includes((state.verbAnswers[i] || "").trim().toLowerCase())) sc++;
+      });
+      state.verbsScore = sc;
+      state.verbsSubmitted = true;
+      document.getElementById("verbs-score-banner").textContent = "Score: " + sc + " / 15";
+      document.getElementById("verbs-score-banner").classList.remove("hidden");
+      document.getElementById("verbs-submit-btn").classList.add("hidden");
+      document.getElementById("verbs-edit-btn").classList.remove("hidden");
+      document.getElementById("badge-verbs").classList.remove("hidden");
+      saveSession();
+      renderVerbs();
+      updateProgress();
+      showToast("Irregular Verbs (V2) submitted!", "success");
+    }
+    function enableVerbsEdit() {
+      state.verbsSubmitted = false;
+      document.getElementById("verbs-score-banner").classList.add("hidden");
+      document.getElementById("verbs-submit-btn").classList.remove("hidden");
+      document.getElementById("verbs-edit-btn").classList.add("hidden");
+      saveSession();
+      renderVerbs();
+    }
+
+    function renderPersonal() {
+      const list = document.getElementById("personal-questions-list");
+      list.innerHTML = "";
+      PERSONAL_QUESTIONS.forEach((q, i) => {
+        const d = document.createElement("div");
+        d.className = "p-4 rounded-2xl border border-stone-200 bg-paper/60 space-y-2";
+        d.innerHTML = '<label class="block text-sm font-semibold">' + (i + 1) + '. ' + q + '</label>';
+        const t = document.createElement("textarea");
+        t.rows = 2;
+        t.disabled = state.personalSubmitted;
+        t.value = state.personalAnswers[i];
+        t.placeholder = "Write a full sentence...";
+        t.className = "w-full p-2.5 rounded-xl border border-amber-200 bg-white text-sm";
+        t.oninput = e => { state.personalAnswers[i] = e.target.value; saveSession(); };
+        d.appendChild(t);
+        list.appendChild(d);
+      });
+    }
+    function submitPersonal() {
+      if (state.personalAnswers.some(a => !a.trim())) return showToast("Answer all 10 personal questions.", "error");
+      state.personalSubmitted = true;
+      document.getElementById("personal-status-banner").classList.remove("hidden");
+      document.getElementById("personal-submit-btn").classList.add("hidden");
+      document.getElementById("personal-edit-btn").classList.remove("hidden");
+      document.getElementById("badge-personal").classList.remove("hidden");
+      saveSession();
+      renderPersonal();
+      updateProgress();
+      showToast("Personal & Opinion submitted!", "success");
+    }
+    function enablePersonalEdit() {
+      state.personalSubmitted = false;
+      document.getElementById("personal-status-banner").classList.add("hidden");
+      document.getElementById("personal-submit-btn").classList.remove("hidden");
+      document.getElementById("personal-edit-btn").classList.add("hidden");
+      saveSession();
+      renderPersonal();
+    }
+
+    function handleWritingInput(v) {
+      state.writingText = v;
+      const wc = v.trim() ? v.trim().split(/\s+/).length : 0;
+      state.writingWordCount = wc;
+      saveSession();
+      document.getElementById("writing-word-count-badge").textContent = wc + " / 80 words";
+      const btn = document.getElementById("writing-submit-btn");
+      btn.disabled = wc < 80;
+      btn.className = wc >= 80 ? "px-6 py-3 rounded-2xl bg-clay text-white font-bold text-sm" : "px-6 py-3 rounded-2xl bg-stone-300 text-stone-500 font-bold text-sm cursor-not-allowed";
+    }
+    function submitWriting() {
+      state.writingSubmitted = true;
+      document.getElementById("writing-textarea").disabled = true;
+      document.getElementById("writing-submit-btn").classList.add("hidden");
+      document.getElementById("writing-edit-btn").classList.remove("hidden");
+      document.getElementById("badge-writing").classList.remove("hidden");
+      saveSession();
+      showToast("Writing submitted!", "success");
+    }
+    function enableWritingEdit() {
+      state.writingSubmitted = false;
+      document.getElementById("writing-textarea").disabled = false;
+      document.getElementById("writing-submit-btn").classList.remove("hidden");
+      document.getElementById("writing-edit-btn").classList.add("hidden");
+      saveSession();
+    }
+
+    function currentSpeakingPrompt() { return PERSONAL_QUESTIONS[state.speakingIndex]; }
+    function renderSpeaking() {
+      document.getElementById("speaking-counter").textContent = (state.speakingIndex + 1) + " / 10";
+      document.getElementById("speaking-question-text").textContent = currentSpeakingPrompt();
+      document.getElementById("speaking-transcript-box").value = state.speakingAnswers[state.speakingIndex] || "";
+      const corrBox = document.getElementById("speaking-correction-box");
+      if (corrBox) corrBox.value = state.speakingCorrections[state.speakingIndex] || "";
+      const qKey = String(state.speakingIndex);
+      const url = state.speakingAudioUrls[qKey];
+      const player = document.getElementById("speaking-audio-player");
+      const playBtn = document.getElementById("speaking-playback-btn");
+      if (player && playBtn) {
+        if (url) {
+          player.src = url;
+          player.classList.remove("hidden");
+          playBtn.disabled = false;
+          playBtn.className = "px-4 py-2 rounded-xl bg-sage hover:bg-sageDark text-white text-xs font-bold cursor-pointer";
+        } else {
+          player.removeAttribute("src");
+          player.classList.add("hidden");
+          playBtn.disabled = true;
+          playBtn.className = "px-4 py-2 rounded-xl bg-stone-200 text-stone-400 text-xs font-bold cursor-not-allowed";
+        }
+      }
+      const banner = document.getElementById("speaking-status-banner");
+      const submitBtn = document.getElementById("speaking-submit-btn");
+      const editBtn = document.getElementById("speaking-edit-btn");
+      const recordBtn = document.getElementById("speaking-record-btn");
+      if (banner && submitBtn && editBtn) {
+        banner.classList.toggle("hidden", !state.speakingSubmitted);
+        submitBtn.classList.toggle("hidden", state.speakingSubmitted);
+        editBtn.classList.toggle("hidden", !state.speakingSubmitted);
+      }
+      if (corrBox) corrBox.disabled = state.speakingSubmitted;
+      if (recordBtn) {
+        recordBtn.disabled = state.speakingSubmitted;
+        recordBtn.className = state.speakingSubmitted
+          ? "px-4 py-2 rounded-xl bg-stone-200 text-stone-400 text-xs font-bold cursor-not-allowed"
+          : "px-4 py-2 rounded-xl bg-clay hover:bg-clayDark text-white text-xs font-bold";
+      }
+    }
+    function playbackSpeakingAudio() {
+      const player = document.getElementById("speaking-audio-player");
+      if (player && player.src) { player.currentTime = 0; player.play().catch(() => {}); }
+    }
+    function resetSpeakingCurrent() {
+      const qKey = String(state.speakingIndex);
+      state.speakingAnswers[state.speakingIndex] = "";
+      state.speakingCorrections[state.speakingIndex] = "";
+      if (state.speakingAudioUrls[qKey]) {
+        try { URL.revokeObjectURL(state.speakingAudioUrls[qKey]); } catch (e) {}
+        delete state.speakingAudioUrls[qKey];
+      }
+      saveSession();
+      renderSpeaking();
+      document.getElementById("speaking-status-msg").textContent = "Cleared. Tap Record Answer to try again.";
+    }
+    function saveSpeakingCorrection(v) {
+      state.speakingCorrections[state.speakingIndex] = v;
+      document.getElementById("badge-speaking").classList.remove("hidden");
+      saveSession();
+    }
+    function submitSpeaking() {
+      const answered = state.speakingAnswers.filter((a, i) => (a && a.trim()) || (state.speakingCorrections[i] && state.speakingCorrections[i].trim())).length;
+      if (answered === 0) return showToast("Please record at least one speaking answer before submitting.", "error");
+      state.speakingSubmitted = true;
+      const banner = document.getElementById("speaking-status-banner");
+      if (banner) banner.textContent = "✓ Submitted (" + answered + " / 10)";
+      document.getElementById("badge-speaking").classList.remove("hidden");
+      saveSession();
+      renderSpeaking();
+      showToast("Speaking practice submitted!", "success");
+    }
+    function enableSpeakingEdit() {
+      state.speakingSubmitted = false;
+      saveSession();
+      renderSpeaking();
+    }
+    function nextSpeakingPrompt() { state.speakingIndex = (state.speakingIndex + 1) % 10; saveSession(); renderSpeaking(); }
+    function prevSpeakingPrompt() { state.speakingIndex = (state.speakingIndex - 1 + 10) % 10; saveSession(); renderSpeaking(); }
+
+    function updateProgress() {
+      const done = [state.quizSubmitted, state.builderSubmitted, state.verbsSubmitted, state.personalSubmitted].filter(Boolean).length;
+      document.getElementById("header-progress-badge").textContent = done + " / 4 Required";
+    }
+
+    function updateSummary() {
+      const allDone = state.quizSubmitted && state.builderSubmitted && state.verbsSubmitted && state.personalSubmitted;
+      const total = state.quizScore + state.builderScore + state.verbsScore;
+      const pct = Math.round((total / 40) * 100);
+      document.getElementById("summary-locked-banner").classList.toggle("hidden", allDone);
+      document.getElementById("report-student-name").textContent = state.studentName || "Student";
+      document.getElementById("report-date").textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("report-quiz-score").textContent = state.quizScore + " / 15";
+      document.getElementById("report-builder-score").textContent = state.builderScore + " / 10";
+      document.getElementById("report-verbs-score").textContent = state.verbsScore + " / 15";
+      document.getElementById("report-total-percent").textContent = pct + "%";
+
+      ["btn-share-whatsapp", "btn-save-pdf"].forEach(id => {
+        const b = document.getElementById(id);
+        b.disabled = !allDone;
+        b.className = allDone ? "flex-1 py-4 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold cursor-pointer shadow-md" : "flex-1 py-4 rounded-2xl bg-stone-200 text-stone-400 font-bold cursor-not-allowed";
+      });
+    }
+
+    function buildPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) return null;
+      const doc = new window.jspdf.jsPDF();
+      const total = state.quizScore + state.builderScore + state.verbsScore;
+      doc.setFontSize(16);
+      doc.text("A Fun Day with Friends - Result", 16, 20);
+      doc.setFontSize(11);
+      doc.text("Student: " + (state.studentName || "Student"), 16, 30);
+      doc.text("Comprehension: " + state.quizScore + "/15 | Builder: " + state.builderScore + "/10 | Verbs (V2): " + state.verbsScore + "/15", 16, 40);
+      doc.text("Total: " + total + "/40", 16, 50);
+      return doc;
+    }
+
+    function sendResultsToGmail(actionName, doc) {
+      if (!scriptUrl) return;
+      let pdfBase64 = "";
+      if (doc && typeof doc.output === "function") {
+        pdfBase64 = (doc.output("datauristring").split(",")[1]) || "";
+      }
+      fetch(scriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          lessonTitle: STORY_TITLE,
+          action: actionName,
+          studentName: state.studentName || "Student",
+          quizScore: state.quizScore + "/15",
+          builderScore: state.builderScore + "/10",
+          verbsScore: state.verbsScore + "/15",
+          personalAnswers: state.personalAnswers.map((a, i) => (i + 1) + ". " + a).join("\n"),
+          writingText: state.writingSubmitted ? state.writingText : "",
+          pdfFileName: "A_Fun_Day_with_Friends_" + (state.studentName || "Student").replace(/\W+/g, "_") + ".pdf",
+          pdfBase64
+        })
+      }).catch(() => {});
+    }
+
+    function savePDFToDevice() {
+      const doc = buildPDF();
+      sendResultsToGmail("Save PDF", doc);
+      if (doc) doc.save("A_Fun_Day_with_Friends_Result.pdf");
+      showToast(scriptUrl ? "PDF saved & posted to /exec!" : "PDF saved!", "success");
+    }
+
+    function sendTestEmail() {
+      if (!scriptUrl) return showToast("Please configure a valid /exec URL.", "error");
+      const doc = buildPDF();
+      sendResultsToGmail("Test Email", doc);
+      showToast("Test POST sent to /exec! Check your Gmail inbox.", "success");
+    }
+
+    function shareOnWhatsAppAsPDF() {
+      const doc = buildPDF();
+      sendResultsToGmail("Share WhatsApp", doc);
+      if (doc) doc.save("A_Fun_Day_with_Friends_Result.pdf");
+      const total = state.quizScore + state.builderScore + state.verbsScore;
+      const msg = encodeURIComponent("*A Fun Day with Friends - Result*\nStudent: " + (state.studentName || "Student") + "\nTotal: " + total + "/40");
+      window.open("https://wa.me/?text=" + msg, "_blank", "noopener,noreferrer");
+    }
+  </script>
+</body>
+</html>
