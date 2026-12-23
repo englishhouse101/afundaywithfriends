@@ -221,7 +221,7 @@
         </div>
         <div class="flex items-center gap-2 text-xs font-medium text-stone-600">
           <span>Progress:</span>
-          <span id="header-progress-badge" class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold">0 / 4 Required</span>
+          <span id="header-progress-badge" class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold">0 / 3 Required</span>
         </div>
       </div>
     </header>
@@ -251,7 +251,7 @@
         <button type="button" onclick="selectMenuTab('flashcards')" id="tab-btn-flashcards" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50"><span>🗂️ Flashcards (20)</span></button>
         <button type="button" onclick="selectMenuTab('grammar')" id="tab-btn-grammar" class="menu-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50"><span>📚 Grammar Notes</span></button>
         <div class="border-t border-stone-100 my-1"></div>
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-clayDark">Required Exercises (4)</p>
+        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-clayDark">Required Exercises (3)</p>
         <button type="button" onclick="selectMenuTab('quiz')" id="tab-btn-quiz" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
           <span class="truncate">❓ Comprehension (15)</span>
           <span class="flex items-center gap-1 shrink-0">
@@ -266,13 +266,6 @@
             <span id="badge-builder" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
           </span>
         </button>
-        <button type="button" onclick="selectMenuTab('verbs')" id="tab-btn-verbs" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
-          <span class="truncate">✍️ Irregular Verbs V2 (15)</span>
-          <span class="flex items-center gap-1 shrink-0">
-            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-900 font-bold">Required</span>
-            <span id="badge-verbs" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
-          </span>
-        </button>
         <button type="button" onclick="selectMenuTab('personal')" id="tab-btn-personal" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
           <span class="truncate">💭 Personal / Opinion (10)</span>
           <span class="flex items-center gap-1 shrink-0">
@@ -281,7 +274,14 @@
           </span>
         </button>
         <div class="border-t border-stone-100 my-1"></div>
-        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-sageDark">Optional Practice (2)</p>
+        <p class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-sageDark">Optional Practice (3)</p>
+        <button type="button" onclick="selectMenuTab('verbs')" id="tab-btn-verbs" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
+          <span class="truncate">✍️ Irregular Verbs V2 (15)</span>
+          <span class="flex items-center gap-1 shrink-0">
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-stone-100 text-stone-600 font-semibold">Optional</span>
+            <span id="badge-verbs" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">✓</span>
+          </span>
+        </button>
         <button type="button" onclick="selectMenuTab('writing')" id="tab-btn-writing" class="menu-tab-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-stone-700 hover:bg-amber-50">
           <span class="truncate">📝 Writing (80+ words)</span>
           <span class="flex items-center gap-1 shrink-0">
@@ -451,7 +451,8 @@
           Answer all 15 questions and click Submit Quiz to reveal your score. Use Change Answers to revise.
         </div>
         <div id="quiz-questions-list" class="space-y-4"></div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-stone-200">
+          <button type="button" onclick="resetQuiz()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">↺ Reset</button>
           <button id="quiz-edit-btn" type="button" onclick="enableQuizEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
           <button id="quiz-submit-btn" type="button" onclick="submitQuiz()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Quiz</button>
         </div>
@@ -475,7 +476,8 @@
           Assemble each Simple Past Tense sentence in order, then click Submit Sentence Builder to grade.
         </div>
         <div id="builder-items-list" class="space-y-4"></div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-stone-200">
+          <button type="button" onclick="resetBuilder()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">↺ Reset</button>
           <button id="builder-edit-btn" type="button" onclick="enableBuilderEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
           <button id="builder-submit-btn" type="button" onclick="submitBuilder()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Sentence Builder</button>
         </div>
@@ -488,7 +490,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
           <div>
             <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Exercise 3: 15 Irregular Verbs (V2)</h2>
-            <p class="text-xs sm:text-sm text-stone-500">Enter the Past Simple (V2) form for each verb — 15 points total.</p>
+            <p class="text-xs sm:text-sm text-stone-500">Optional • Enter the Past Simple (V2) form for each verb — 15 points total.</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="verbs-score-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm"></span>
@@ -517,7 +519,8 @@
         </div>
 
         <div id="verbs-questions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-stone-200">
+          <button type="button" onclick="resetVerbs()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">↺ Reset</button>
           <button id="verbs-edit-btn" type="button" onclick="enableVerbsEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
           <button id="verbs-submit-btn" type="button" onclick="submitVerbs()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Irregular Verbs</button>
         </div>
@@ -535,7 +538,8 @@
           <span id="personal-status-banner" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-950 font-bold text-sm">✓ Submitted (10 / 10)</span>
         </div>
         <div id="personal-questions-list" class="space-y-3"></div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-stone-200">
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-stone-200">
+          <button type="button" onclick="resetPersonal()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">↺ Reset</button>
           <button id="personal-edit-btn" type="button" onclick="enablePersonalEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Change Answers</button>
           <button id="personal-submit-btn" type="button" onclick="submitPersonal()" class="px-6 py-3 rounded-2xl bg-clay hover:bg-clayDark text-white font-bold text-sm shadow-md">Submit Personal / Opinion</button>
         </div>
@@ -550,7 +554,8 @@
           <span id="writing-word-count-badge" class="px-3 py-1 rounded-xl bg-amber-100 font-bold text-xs sm:text-sm">0 / 80 words</span>
         </div>
         <textarea id="writing-textarea" rows="6" oninput="handleWritingInput(this.value)" placeholder="Write a paragraph about a fun day you spent with your friends or family using the Simple Past Tense..." class="w-full p-4 rounded-2xl border-2 border-amber-200 bg-paper focus:bg-white focus:outline-none focus:border-sage text-sm"></textarea>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" onclick="resetWriting()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">↺ Reset</button>
           <button id="writing-edit-btn" type="button" onclick="enableWritingEdit()" class="hidden px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm">✏️ Edit</button>
           <button id="writing-submit-btn" type="button" onclick="submitWriting()" disabled class="px-6 py-3 rounded-2xl bg-stone-300 text-stone-500 font-bold text-sm cursor-not-allowed">Submit Writing</button>
         </div>
@@ -609,7 +614,7 @@
         </div>
 
         <div id="summary-locked-banner" class="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium">
-          Complete and submit all <strong>4 Required Exercises</strong> (Comprehension, Sentence Builder, Irregular Verbs, Personal / Opinion) to unlock <strong>Save PDF</strong> and <strong>Share WhatsApp</strong>.
+          Complete and submit all <strong>3 Required Exercises</strong> (Comprehension, Sentence Builder, Personal / Opinion) to unlock <strong>Save PDF</strong> and <strong>Share WhatsApp</strong>.
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-paper border border-amber-200 text-xs sm:text-sm">
@@ -617,8 +622,8 @@
           <div>Date: <strong id="report-date">—</strong></div>
           <div>Comprehension (15): <strong id="report-quiz-score">0 / 15</strong></div>
           <div>Sentence Builder (10): <strong id="report-builder-score">0 / 10</strong></div>
-          <div>Irregular Verbs (15): <strong id="report-verbs-score">0 / 15</strong></div>
-          <div>Total Percent: <strong id="report-total-percent" class="text-clayDark">0%</strong></div>
+          <div>Irregular Verbs (Optional, 15): <strong id="report-verbs-score">Not submitted</strong></div>
+          <div>Required Total Percent: <strong id="report-total-percent" class="text-clayDark">0%</strong></div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3">
@@ -627,6 +632,12 @@
           </button>
           <button id="btn-share-whatsapp" type="button" onclick="shareOnWhatsAppAsPDF()" disabled class="flex-1 py-4 rounded-2xl bg-stone-200 text-stone-400 font-bold cursor-not-allowed">
             💬 Share WhatsApp
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-stone-200 flex items-center justify-start">
+          <button type="button" onclick="goBackToWelcome()" class="text-xs font-semibold text-stone-500 hover:text-stone-800 px-3 py-1.5 rounded-xl hover:bg-stone-100 transition">
+            ← Close
           </button>
         </div>
       </div>
@@ -1075,6 +1086,12 @@
       switchTab("story");
     }
 
+    function goBackToWelcome() {
+      document.getElementById("main-app-container").classList.add("hidden");
+      document.getElementById("cover-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function toggleHamburgerMenu(forceClose) {
       const panel = document.getElementById("hamburger-menu-panel");
       const open = forceClose ? false : panel.classList.contains("hidden");
@@ -1247,6 +1264,19 @@
       saveSession();
       renderQuiz();
     }
+    function resetQuiz() {
+      state.quizAnswers = Array(15).fill(null);
+      state.quizSubmitted = false;
+      state.quizScore = 0;
+      document.getElementById("quiz-score-banner").classList.add("hidden");
+      document.getElementById("quiz-submit-btn").classList.remove("hidden");
+      document.getElementById("quiz-edit-btn").classList.add("hidden");
+      document.getElementById("badge-quiz").classList.add("hidden");
+      saveSession();
+      renderQuiz();
+      updateProgress();
+      showToast("Comprehension Quiz reset.", "info");
+    }
 
     function renderBuilder() {
       const list = document.getElementById("builder-items-list");
@@ -1312,6 +1342,19 @@
       document.getElementById("builder-edit-btn").classList.add("hidden");
       saveSession();
       renderBuilder();
+    }
+    function resetBuilder() {
+      state.builderTray = BUILDER_ITEMS.map(() => []);
+      state.builderSubmitted = false;
+      state.builderScore = 0;
+      document.getElementById("builder-score-banner").classList.add("hidden");
+      document.getElementById("builder-submit-btn").classList.remove("hidden");
+      document.getElementById("builder-edit-btn").classList.add("hidden");
+      document.getElementById("badge-builder").classList.add("hidden");
+      saveSession();
+      renderBuilder();
+      updateProgress();
+      showToast("Sentence Builder reset.", "info");
     }
 
     function renderVerbs() {
@@ -1408,6 +1451,20 @@
       saveSession();
       renderVerbs();
     }
+    function resetVerbs() {
+      state.verbAnswers = VERBS_15.map(() => "");
+      state.verbsSubmitted = false;
+      state.verbsScore = 0;
+      state.activeVerbIndex = 0;
+      document.getElementById("verbs-score-banner").classList.add("hidden");
+      document.getElementById("verbs-submit-btn").classList.remove("hidden");
+      document.getElementById("verbs-edit-btn").classList.add("hidden");
+      document.getElementById("badge-verbs").classList.add("hidden");
+      saveSession();
+      renderVerbs();
+      updateProgress();
+      showToast("Irregular Verbs reset.", "info");
+    }
 
     function renderPersonal() {
       const list = document.getElementById("personal-questions-list");
@@ -1447,6 +1504,18 @@
       saveSession();
       renderPersonal();
     }
+    function resetPersonal() {
+      state.personalAnswers = Array(10).fill("");
+      state.personalSubmitted = false;
+      document.getElementById("personal-status-banner").classList.add("hidden");
+      document.getElementById("personal-submit-btn").classList.remove("hidden");
+      document.getElementById("personal-edit-btn").classList.add("hidden");
+      document.getElementById("badge-personal").classList.add("hidden");
+      saveSession();
+      renderPersonal();
+      updateProgress();
+      showToast("Personal / Opinion reset.", "info");
+    }
 
     function handleWritingInput(v) {
       state.writingText = v;
@@ -1473,6 +1542,20 @@
       document.getElementById("writing-submit-btn").classList.remove("hidden");
       document.getElementById("writing-edit-btn").classList.add("hidden");
       saveSession();
+    }
+    function resetWriting() {
+      state.writingText = "";
+      state.writingWordCount = 0;
+      state.writingSubmitted = false;
+      const ta = document.getElementById("writing-textarea");
+      ta.value = "";
+      ta.disabled = false;
+      handleWritingInput("");
+      document.getElementById("writing-submit-btn").classList.remove("hidden");
+      document.getElementById("writing-edit-btn").classList.add("hidden");
+      document.getElementById("badge-writing").classList.add("hidden");
+      saveSession();
+      showToast("Writing reset.", "info");
     }
 
     function currentSpeakingPrompt() { return PERSONAL_QUESTIONS[state.speakingIndex]; }
@@ -1655,21 +1738,21 @@
     function prevSpeakingPrompt() { state.speakingIndex = (state.speakingIndex - 1 + 10) % 10; saveSession(); renderSpeaking(); }
 
     function updateProgress() {
-      const done = [state.quizSubmitted, state.builderSubmitted, state.verbsSubmitted, state.personalSubmitted].filter(Boolean).length;
-      document.getElementById("header-progress-badge").textContent = done + " / 4 Required";
+      const done = [state.quizSubmitted, state.builderSubmitted, state.personalSubmitted].filter(Boolean).length;
+      document.getElementById("header-progress-badge").textContent = done + " / 3 Required";
     }
 
     function updateSummary() {
-      const allDone = state.quizSubmitted && state.builderSubmitted && state.verbsSubmitted && state.personalSubmitted;
-      const total = state.quizScore + state.builderScore + state.verbsScore;
-      const pct = Math.round((total / 40) * 100);
+      const allDone = state.quizSubmitted && state.builderSubmitted && state.personalSubmitted;
+      const requiredTotal = state.quizScore + state.builderScore;
+      const pct = Math.round((requiredTotal / 25) * 100);
       document.getElementById("summary-locked-banner").classList.toggle("hidden", allDone);
       document.getElementById("report-student-name").textContent = state.studentName || "Student";
       document.getElementById("report-date").textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
       document.getElementById("report-quiz-score").textContent = state.quizScore + " / 15";
       document.getElementById("report-builder-score").textContent = state.builderScore + " / 10";
-      document.getElementById("report-verbs-score").textContent = state.verbsScore + " / 15";
-      document.getElementById("report-total-percent").textContent = pct + "%";
+      document.getElementById("report-verbs-score").textContent = state.verbsSubmitted ? (state.verbsScore + " / 15") : "Not submitted";
+      document.getElementById("report-total-percent").textContent = pct + "% (" + requiredTotal + "/25)";
 
       ["btn-share-whatsapp", "btn-save-pdf"].forEach(id => {
         const b = document.getElementById(id);
@@ -1681,8 +1764,8 @@
     function buildPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) return null;
       const doc = new window.jspdf.jsPDF();
-      const total = state.quizScore + state.builderScore + state.verbsScore;
-      const maxTotal = 40;
+      const total = state.quizScore + state.builderScore;
+      const maxTotal = 25;
       const pct = Math.round((total / maxTotal) * 100);
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
@@ -1738,12 +1821,12 @@
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10.5);
       doc.setTextColor(44, 42, 41);
-      doc.text("Student: " + (state.studentName || "Student") + "   |   Total Score: " + total + "/" + maxTotal + " (" + pct + "%)", margin, y);
+      doc.text("Student: " + (state.studentName || "Student") + "   |   Required Score: " + total + "/" + maxTotal + " (" + pct + "%)", margin, y);
       y += 6;
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(110, 106, 102);
-      doc.text("Date: " + new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + "   |   Comprehension: " + state.quizScore + "/15   |   Builder: " + state.builderScore + "/10   |   Verbs (V2): " + state.verbsScore + "/15", margin, y);
+      doc.text("Date: " + new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + "   |   Comprehension: " + state.quizScore + "/15   |   Builder: " + state.builderScore + "/10" + (state.verbsSubmitted ? "   |   Verbs (Opt): " + state.verbsScore + "/15" : ""), margin, y);
       y += 8;
 
       // 1. Reading Passage
@@ -1787,18 +1870,20 @@
       });
 
       // 4. Irregular Verbs (V2)
-      y += 2;
-      addSectionBanner("4. Irregular Verbs — V2 (" + state.verbsScore + " / 15)");
-      VERBS_15.forEach((v, i) => {
-        const ans = (state.verbAnswers[i] || "").trim() || "(blank)";
-        const ok = v.v2.includes(ans.toLowerCase());
-        addWrappedText((i + 1) + ". " + v.v1 + " (" + v.meaning + ")  ->  V2: " + ans + (ok ? "  [OK]" : "  [Correct: " + v.v2[0] + "]"), {
-          size: 9,
-          color: ok ? [22, 101, 52] : [185, 28, 28],
-          lineHeight: 4.3,
-          spaceAfter: 1.4
+      if (state.verbsSubmitted) {
+        y += 2;
+        addSectionBanner("4. Irregular Verbs — V2 (Optional, " + state.verbsScore + " / 15)");
+        VERBS_15.forEach((v, i) => {
+          const ans = (state.verbAnswers[i] || "").trim() || "(blank)";
+          const ok = v.v2.includes(ans.toLowerCase());
+          addWrappedText((i + 1) + ". " + v.v1 + " (" + v.meaning + ")  ->  V2: " + ans + (ok ? "  [OK]" : "  [Correct: " + v.v2[0] + "]"), {
+            size: 9,
+            color: ok ? [22, 101, 52] : [185, 28, 28],
+            lineHeight: 4.3,
+            spaceAfter: 1.4
+          });
         });
-      });
+      }
 
       // 5. Personal & Opinion
       y += 2;
@@ -1849,7 +1934,7 @@
           studentName: state.studentName || "Student",
           quizScore: state.quizScore + "/15",
           builderScore: state.builderScore + "/10",
-          verbsScore: state.verbsScore + "/15",
+          verbsScore: state.verbsSubmitted ? (state.verbsScore + "/15") : "Optional / Not submitted",
           personalAnswers: state.personalAnswers.map((a, i) => (i + 1) + ". " + a).join("\n"),
           writingText: state.writingSubmitted ? state.writingText : "",
           pdfFileName: "A_Fun_Day_with_Friends_" + (state.studentName || "Student").replace(/\W+/g, "_") + ".pdf",
@@ -1876,8 +1961,8 @@
       const doc = buildPDF();
       sendResultsToGmail("Share WhatsApp", doc);
       if (doc) doc.save("A_Fun_Day_with_Friends_Result.pdf");
-      const total = state.quizScore + state.builderScore + state.verbsScore;
-      const msg = encodeURIComponent("*A Fun Day with Friends - Result*\nStudent: " + (state.studentName || "Student") + "\nTotal: " + total + "/40");
+      const total = state.quizScore + state.builderScore;
+      const msg = encodeURIComponent("*A Fun Day with Friends - Result*\nStudent: " + (state.studentName || "Student") + "\nRequired Total: " + total + "/25" + (state.verbsSubmitted ? ("\nIrregular Verbs (Optional): " + state.verbsScore + "/15") : ""));
       window.open("https://wa.me/?text=" + msg, "_blank", "noopener,noreferrer");
     }
   </script>
